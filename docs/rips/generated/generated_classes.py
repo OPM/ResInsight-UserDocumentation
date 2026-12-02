@@ -2089,19 +2089,20 @@ class View(ViewWindow):
         self._call_pdm_method_void("exportContourMapToText", export_file_name=export_file_name, export_local_coordinates=export_local_coordinates, undefined_value_label=undefined_value_label, exclude_undefined_values=exclude_undefined_values)
 
 
-    def fly_to_object(self, object: Optional[PdmObjectBase]=None) -> None:
+    def fly_to_object(self, object: Optional[PdmObjectBase]=None, timeout: float=5.000000000000000e+00) -> None:
         """
         Move the camera to an object, like Fly to Object in the GUI
 
         Arguments:
             object (Optional[PdmObjectBase]): Object to fly to, such as a surface, a simulation well, a fracture or a perforation interval
+            timeout (float): Seconds to wait for pending display model updates and redraws to finish before an error is reported. Use -1 to return immediately without waiting (asynchronous update)
         Returns:
             
         """
-        self._call_pdm_method_void("flyToObject", object=object)
+        self._call_pdm_method_void("flyToObject", object=object, timeout=timeout)
 
 
-    def set_camera(self, azimuth: float=0.000000000000000e+00, tilt: float=0.000000000000000e+00, zoom: float=1.000000000000000e+00) -> None:
+    def set_camera(self, azimuth: float=0.000000000000000e+00, tilt: float=0.000000000000000e+00, zoom: float=1.000000000000000e+00, timeout: float=5.000000000000000e+00) -> None:
         """
         Orbit the camera around the center of the view (point of interest) with the given azimuth, tilt and zoom
 
@@ -2109,10 +2110,11 @@ class View(ViewWindow):
             azimuth (float): Compass bearing of the viewing direction in degrees, from 0 to 360 (0 = looking north, 90 = looking east)
             tilt (float): Angle in degrees between the viewing direction and straight down, from 0 to 180 (0 = looking down, 90 = horizontal)
             zoom (float): Zoom factor from 0.001 to 1000 relative to the current distance to the center of the view. 1 keeps the distance, larger values move the camera closer
+            timeout (float): Seconds to wait for pending display model updates and redraws to finish before an error is reported. Use -1 to return immediately without waiting (asynchronous update)
         Returns:
             
         """
-        self._call_pdm_method_void("setCamera", azimuth=azimuth, tilt=tilt, zoom=zoom)
+        self._call_pdm_method_void("setCamera", azimuth=azimuth, tilt=tilt, zoom=zoom, timeout=timeout)
 
 
     def set_grid_cells_visible(self, visible: bool=True) -> None:
@@ -2178,28 +2180,41 @@ class View(ViewWindow):
         self._call_pdm_method_void("setTimeStep", time_step=time_step)
 
 
-    def set_view_from(self, view_from: ViewFrom=ViewFrom.TOP) -> None:
+    def set_view_from(self, view_from: ViewFrom=ViewFrom.TOP, timeout: float=5.000000000000000e+00) -> None:
         """
         Look at the center of the model from a standard side, like the View From commands in the GUI
 
         Arguments:
             view_from (ViewFrom): One of [NORTH, SOUTH, EAST, WEST, TOP, BOTTOM]
+            timeout (float): Seconds to wait for pending display model updates and redraws to finish before an error is reported. Use -1 to return immediately without waiting (asynchronous update)
         Returns:
             
         """
-        self._call_pdm_method_void("setViewFrom", view_from=view_from)
+        self._call_pdm_method_void("setViewFrom", view_from=view_from, timeout=timeout)
 
 
-    def zoom_all(self, ) -> None:
+    def wait_for_updates(self, timeout: float=5.000000000000000e+00) -> None:
+        """
+        Wait until pending display model updates and redraws of the view are finished
+
+        Arguments:
+            timeout (float): Seconds to wait for pending display model updates and redraws to finish before an error is reported. Use -1 to return immediately without waiting (asynchronous update)
+        Returns:
+            
+        """
+        self._call_pdm_method_void("waitForUpdates", timeout=timeout)
+
+
+    def zoom_all(self, timeout: float=5.000000000000000e+00) -> None:
         """
         Move the camera so that the whole model is visible
 
         Arguments:
-            
+            timeout (float): Seconds to wait for pending display model updates and redraws to finish before an error is reported. Use -1 to return immediately without waiting (asynchronous update)
         Returns:
             
         """
-        self._call_pdm_method_void("zoomAll")
+        self._call_pdm_method_void("zoomAll", timeout=timeout)
 
 
 class GeoMechView(View):
