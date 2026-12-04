@@ -83,6 +83,10 @@ class FilterCakePressureDrop(StrEnum):
     Relative = "Relative"
     Absolute = "Absolute"
 
+class FilterMode(StrEnum):
+    INCLUDE = "INCLUDE"
+    EXCLUDE = "EXCLUDE"
+
 class FloodingType(StrEnum):
     WATER_FLOODING = "WATER_FLOODING"
     GAS_FLOODING = "GAS_FLOODING"
@@ -621,6 +625,20 @@ class CombinedFilter(CellFilter):
         CellFilter.__init__(self, pb2_object, channel)
         if CombinedFilter.__custom_init__ is not None:
             CombinedFilter.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
+    def add_combined_filter(self, name: str="", combine_mode: CombineMode=CombineMode.AND, filter_mode: FilterMode=FilterMode.INCLUDE) -> CombinedFilter:
+        """
+        Add a nested combined filter as a child of this combined filter
+
+        Arguments:
+            name (str): 
+            combine_mode (CombineMode): One of [AND, OR]
+            filter_mode (FilterMode): One of [INCLUDE, EXCLUDE]
+        Returns:
+            CombinedFilter
+        """
+        return self._call_pdm_method_return_value("AddCombinedFilter", CombinedFilter, name=name, combine_mode=combine_mode, filter_mode=filter_mode)
+
 
     def add_formation_filter(self, formation_names: List[str]=[], filter_mode: str="INCLUDE") -> FormationFilter:
         """
@@ -1179,17 +1197,18 @@ class DataFilterCollection(PdmObjectBase):
         if DataFilterCollection.__custom_init__ is not None:
             DataFilterCollection.__custom_init__(self, pb2_object=pb2_object, channel=channel)
 
-    def add_combined_filter(self, name: str="", combine_mode: str="") -> CombinedFilter:
+    def add_combined_filter(self, name: str="", combine_mode: CombineMode=CombineMode.AND, filter_mode: FilterMode=FilterMode.INCLUDE) -> CombinedFilter:
         """
         Add a new combined filter to the data filter collection
 
         Arguments:
             name (str): 
-            combine_mode (str): 
+            combine_mode (CombineMode): One of [AND, OR]
+            filter_mode (FilterMode): One of [INCLUDE, EXCLUDE]
         Returns:
             CombinedFilter
         """
-        return self._call_pdm_method_return_value("AddCombinedFilter", CombinedFilter, name=name, combine_mode=combine_mode)
+        return self._call_pdm_method_return_value("AddCombinedFilter", CombinedFilter, name=name, combine_mode=combine_mode, filter_mode=filter_mode)
 
 
     def add_formation_filter(self, formation_names: List[str]=[], filter_mode: str="INCLUDE") -> FormationFilter:
