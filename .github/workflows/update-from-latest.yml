@@ -10,6 +10,9 @@ jobs:
   download-artifact:
     if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -59,10 +62,22 @@ jobs:
       # ProtobufStructures.rst, the class/enum index and the Python example
       # pages are generated at Sphinx build time (docs/source/conf.py), so this
       # workflow only ships the updated rips package and .proto files.
-      - uses: peter-evans/create-pull-request@v8
+      - name: Create pull request
+        id: create-pr
+        uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           commit-message: "Update rips module and proto files"
           title: "Automated updates from ResInsight repository"
           branch: artifact-update-rips
           branch-suffix: random   
+
+      # Runs only when all previous steps succeeded and a PR was created or updated
+      - name: Merge pull request
+        if: steps.create-pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr merge "${{ steps.create-pr.outputs.pull-request-number }}" \
+            --repo "${{ github.repository }}" \
+            --squash --delete-branch

@@ -15,10 +15,12 @@ Two kinds of updates flow from ResInsight into this repo:
 
 The workflow `.github/workflows/update-from-latest.yml` runs daily. It downloads the `dev-latest` build of ResInsight and `rips` from [CeetronSolutions/resinsight-builds](https://github.com/CeetronSolutions/resinsight-builds/releases/tag/dev-latest), copies the package into `docs/rips/`, fetches `.proto` files from `GrpcInterface/GrpcProtos` on the ResInsight `dev` branch into `docs/proto/`, and opens a pull request titled **Automated updates from ResInsight repository**.
 
-To process it:
+The workflow merges the pull request automatically (squash) when all steps complete without error. If a run fails, no merge happens.
 
-1. Review the diff of `docs/rips/` and `docs/proto/`. Look for removed or renamed methods that pages in `content/scripting/` refer to.
-2. Merge the pull request. Close stale duplicates, since each run uses a new branch name.
+To follow up:
+
+1. Review the merged diff of `docs/rips/` and `docs/proto/`. Look for removed or renamed methods that pages in `content/scripting/` refer to.
+2. Close stale duplicates if any, since each run uses a new branch name.
 3. Nothing else to regenerate. `ProtobufStructures.rst`, the class and enum index, and the Python example pages are generated at Sphinx build time by `docs/source/conf.py`.
 
 To check the API docs locally, follow [`docs/README.md`](../docs/README.md).
