@@ -8,3 +8,15 @@
     }
 </style>
 {{ partial "mathjax_support.html" . }}
+<script>
+    // Older ResInsight versions open /search/?q=<text> (F1). The Relearn theme expects ?search-by=<text>.
+    (function () {
+        var url = new URL(window.location.href);
+        var query = url.searchParams.get('q');
+        if (query && /\/search\/?$/.test(url.pathname) && !url.searchParams.has('search-by')) {
+            url.searchParams.delete('q');
+            url.searchParams.set('search-by', query);
+            window.location.replace(url.toString());
+        }
+    })();
+</script>
