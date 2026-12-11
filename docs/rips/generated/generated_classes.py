@@ -4248,7 +4248,9 @@ class SegmentCollection(PdmObjectBase):
     Attributes:
         compsegs_segment_number (CompsegsSegmentNumber): One of [AssignedBySimulator, Exported]
         custom_values_for_lateral (bool): Custom Values for Lateral
+        length_and_depth (LengthAndDepth): One of [INC, ABS]
         liner_diameter (float): Liner Inner Diameter
+        pressure_drop (PressureDrop): One of [H--, HF-, HFA]
         reference_md_type (ReferenceMdType): One of [GridEntryPoint, UserDefined]
         roughness_factor (float): Roughness Factor
         single_segment_after_last_perforation (bool): Single Segment After Last Perforation
@@ -4260,7 +4262,9 @@ class SegmentCollection(PdmObjectBase):
     def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
         self.compsegs_segment_number: CompsegsSegmentNumber = CompsegsSegmentNumber.AssignedBySimulator
         self.custom_values_for_lateral: bool = False
+        self.length_and_depth: LengthAndDepth = LengthAndDepth.ABS
         self.liner_diameter: float = 1.520000000000000e-01
+        self.pressure_drop: PressureDrop = PressureDrop.HF_
         self.reference_md_type: ReferenceMdType = ReferenceMdType.GridEntryPoint
         self.roughness_factor: float = 1.000000000000000e-05
         self.single_segment_after_last_perforation: bool = False
@@ -5431,6 +5435,29 @@ class WellEventSegment(WellEvent):
         if WellEventSegment.__custom_init__ is not None:
             WellEventSegment.__custom_init__(self, pb2_object=pb2_object, channel=channel)
 
+class WellEventSegmentSpec(WellEvent):
+    """
+    WellEventSegmentSpec
+
+    Attributes:
+        compsegs_segment_number (CompsegsSegmentNumber): One of [AssignedBySimulator, Exported]
+        length_and_depth (LengthAndDepth): One of [INC, ABS]
+        pressure_drop (PressureDrop): One of [H--, HF-, HFA]
+        single_segment_after_last_perforation (bool): Single Segment After Last Perforation
+        single_segment_before_first_perforation (bool): Single Segment Before First Perforation
+    """
+    __custom_init__ = None #: Assign a custom init routine to be run at __init__
+
+    def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
+        self.compsegs_segment_number: CompsegsSegmentNumber = CompsegsSegmentNumber.AssignedBySimulator
+        self.length_and_depth: LengthAndDepth = LengthAndDepth.ABS
+        self.pressure_drop: PressureDrop = PressureDrop.HF_
+        self.single_segment_after_last_perforation: bool = False
+        self.single_segment_before_first_perforation: bool = False
+        WellEvent.__init__(self, pb2_object, channel)
+        if WellEventSegmentSpec.__custom_init__ is not None:
+            WellEventSegmentSpec.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
 class WellEventState(WellEvent):
     """
     WellEventState
@@ -5562,6 +5589,24 @@ class WellEventTimeline(PdmObjectBase):
         return self._call_pdm_method_return_value("AddSegmentEvent", WellEventSegment, event_date=event_date, well_path=well_path, start_md=start_md, end_md=end_md, inner_diameter=inner_diameter, roughness=roughness, fixed_segment_length=fixed_segment_length, min_segment_length=min_segment_length, max_segment_length=max_segment_length)
 
 
+    def add_segment_spec_event(self, event_date: str="2024-01-01", well_path: Optional[WellPath]=None, pressure_drop: str="", length_and_depth: str="", compsegs_segment_number: str="", single_segment_before_first_perforation: Optional[bool]=None, single_segment_after_last_perforation: Optional[bool]=None) -> WellEventSegmentSpec:
+        """
+        Add a SEGMENTSPEC event to the timeline
+
+        Arguments:
+            event_date (str): Event Date (YYYY-MM-DD)
+            well_path (Optional[WellPath]): Well Path (top-level well path)
+            pressure_drop (str): WELSEGS pressure drop components (H--, HF- or HFA). Empty keeps the current segment setting
+            length_and_depth (str): WELSEGS length and depth (INC or ABS). Empty keeps the current segment setting
+            compsegs_segment_number (str): COMPSEGS segment number (Exported or AssignedBySimulator). Empty keeps the current segment setting
+            single_segment_before_first_perforation (Optional[bool]): Merge the segments before the first perforation. None keeps the current segment setting
+            single_segment_after_last_perforation (Optional[bool]): Merge the segments after the last perforation. None keeps the current segment setting
+        Returns:
+            WellEventSegmentSpec
+        """
+        return self._call_pdm_method_return_value("AddSegmentSpecEvent", WellEventSegmentSpec, event_date=event_date, well_path=well_path, pressure_drop=pressure_drop, length_and_depth=length_and_depth, compsegs_segment_number=compsegs_segment_number, single_segment_before_first_perforation="" if single_segment_before_first_perforation is None else single_segment_before_first_perforation, single_segment_after_last_perforation="" if single_segment_after_last_perforation is None else single_segment_after_last_perforation)
+
+
     def add_state_event(self, event_date: str="2024-01-01", well_path: Optional[WellPath]=None, well_state: WellState=WellState.OPEN) -> WellEventState:
         """
         Add a well state event to the timeline
@@ -5616,7 +5661,7 @@ class WellEventTimeline(PdmObjectBase):
         return self._call_pdm_method_return_value("AddWellKeywordEventInternal", WellEventKeyword, event_date=event_date, well_path=well_path, keyword_name=keyword_name, item_names=item_names, item_types=item_types, item_values=item_values)
 
 
-    def add_wellspec_event(self, event_date: str="2024-01-01", well_path: Optional[WellPath]=None, group_name: str="", allow_cross_flow: bool=True, reference_depth: Optional[Optional[float]]=None, well_type: WellTypeForExport=WellTypeForExport.OIL, pressure_drop: str="") -> WellEventWellSpec:
+    def add_wellspec_event(self, event_date: str="2024-01-01", well_path: Optional[WellPath]=None, group_name: str="", allow_cross_flow: bool=True, reference_depth: Optional[float]=None, well_type: WellTypeForExport=WellTypeForExport.OIL) -> WellEventWellSpec:
         """
         Add a WELLSPEC event to the timeline
 
@@ -5625,13 +5670,12 @@ class WellEventTimeline(PdmObjectBase):
             well_path (Optional[WellPath]): Well Path
             group_name (str): Group Name
             allow_cross_flow (bool): Allow Well Cross-Flow
-            reference_depth (Optional[Optional[float]]): Reference Depth
+            reference_depth (Optional[float]): Reference Depth
             well_type (WellTypeForExport): One of [OIL, GAS, WATER, LIQUID]
-            pressure_drop (str): WELSEGS pressure drop components (H--, HF- or HFA). Empty keeps the current completion setting
         Returns:
             WellEventWellSpec
         """
-        return self._call_pdm_method_return_value("AddWellspecEvent", WellEventWellSpec, event_date=event_date, well_path=well_path, group_name=group_name, allow_cross_flow=allow_cross_flow, reference_depth=reference_depth, well_type=well_type, pressure_drop=pressure_drop)
+        return self._call_pdm_method_return_value("AddWellspecEvent", WellEventWellSpec, event_date=event_date, well_path=well_path, group_name=group_name, allow_cross_flow=allow_cross_flow, reference_depth="" if reference_depth is None else reference_depth, well_type=well_type)
 
 
     def events(self) -> List[WellEvent]:
@@ -5756,7 +5800,6 @@ class WellEventWellSpec(WellEvent):
     Attributes:
         allow_cross_flow (bool): Allow Cross-Flow
         group_name (str): Group Name
-        pressure_drop (PressureDrop): One of [H--, HF-, HFA]
         reference_depth (Optional[float]): Reference Depth
         well_type (WellTypeForExport): One of [OIL, GAS, WATER, LIQUID]
     """
@@ -5765,7 +5808,6 @@ class WellEventWellSpec(WellEvent):
     def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
         self.allow_cross_flow: bool = True
         self.group_name: str = ""
-        self.pressure_drop: PressureDrop = PressureDrop.HF_
         self.reference_depth: Optional[float] = None
         self.well_type: WellTypeForExport = WellTypeForExport.OIL
         WellEvent.__init__(self, pb2_object, channel)
@@ -5946,8 +5988,6 @@ class WellPathCompletionSettings(PdmObjectBase):
         gas_inflow_eq (GasInflowEq): One of [STD, R-G, P-P, GPP]
         group_name_for_export (str): Group Name
         hydrostatic_density (HydrostaticDensity): One of [SEG, AVG]
-        length_and_depth (LengthAndDepth): One of [INC, ABS]
-        pressure_drop (PressureDrop): One of [H--, HF-, HFA]
         reference_depth_for_export (Optional[float]): BHP Reference Depth
         well_bore_fluid_pvt_table (int): Wellbore Fluid PVT table
         well_name_for_export (str): Well Name
@@ -5963,8 +6003,6 @@ class WellPathCompletionSettings(PdmObjectBase):
         self.gas_inflow_eq: GasInflowEq = GasInflowEq.STD
         self.group_name_for_export: str = ""
         self.hydrostatic_density: HydrostaticDensity = HydrostaticDensity.SEG
-        self.length_and_depth: LengthAndDepth = LengthAndDepth.ABS
-        self.pressure_drop: PressureDrop = PressureDrop.HF_
         self.reference_depth_for_export: Optional[float] = None
         self.well_bore_fluid_pvt_table: int = 0
         self.well_name_for_export: str = ""
@@ -6431,6 +6469,7 @@ def class_dict() -> Dict[str, Type[PdmObjectBase]]:
     classes['WellEventKeyword'] = WellEventKeyword
     classes['WellEventPerf'] = WellEventPerf
     classes['WellEventSegment'] = WellEventSegment
+    classes['WellEventSegmentSpec'] = WellEventSegmentSpec
     classes['WellEventState'] = WellEventState
     classes['WellEventTimeline'] = WellEventTimeline
     classes['WellEventType'] = WellEventType
