@@ -2599,12 +2599,13 @@ class WellPath(PdmObjectBase):
         self._call_pdm_method_void("exportGeometry", export_folder=export_folder, md_step_size=md_step_size)
 
 
-    def extract_well_path_properties_internal(self, resampling_interval: float=1.000000000000000e+01, coordinate_x: str="", coordinate_y: str="", coordinate_z: str="", measured_depth: str="", azimuth: str="", inclination: str="", dogleg: str="") -> None:
+    def extract_well_path_properties_internal(self, resampling_interval: float=1.000000000000000e+01, case: Optional[Reservoir]=None, coordinate_x: str="", coordinate_y: str="", coordinate_z: str="", measured_depth: str="", azimuth: str="", inclination: str="", dogleg: str="") -> None:
         """
         Extract Well Path Properties
 
         Arguments:
             resampling_interval (float): 
+            case (Optional[Reservoir]): Optional case. For a well path ensemble, the geometry for this realization is used
             coordinate_x (str): 
             coordinate_y (str): 
             coordinate_z (str): 
@@ -2615,7 +2616,7 @@ class WellPath(PdmObjectBase):
         Returns:
             
         """
-        self._call_pdm_method_void("ExtractWellPathPropertiesInternal", resampling_interval=resampling_interval, coordinate_x=coordinate_x, coordinate_y=coordinate_y, coordinate_z=coordinate_z, measured_depth=measured_depth, azimuth=azimuth, inclination=inclination, dogleg=dogleg)
+        self._call_pdm_method_void("ExtractWellPathPropertiesInternal", resampling_interval=resampling_interval, case=case, coordinate_x=coordinate_x, coordinate_y=coordinate_y, coordinate_z=coordinate_z, measured_depth=measured_depth, azimuth=azimuth, inclination=inclination, dogleg=dogleg)
 
 
     def parent_branch(self, ) -> Optional[WellPath]:
@@ -5923,18 +5924,6 @@ class WellLogPlotTrack(Plot):
         return self._call_pdm_method_return_value("AddExtractionCurve", WellLogExtractionCurve, case=case, well_path=well_path, property_type=property_type, property_name=property_name, time_step=time_step)
 
 
-class FileWellPath(WellPath):
-    """
-    Well Paths Loaded From File
-
-    """
-    __custom_init__ = None #: Assign a custom init routine to be run at __init__
-
-    def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
-        WellPath.__init__(self, pb2_object, channel)
-        if FileWellPath.__custom_init__ is not None:
-            FileWellPath.__custom_init__(self, pb2_object=pb2_object, channel=channel)
-
 class WellPathAicdParameters(PdmObjectBase):
     """
     Attributes:
@@ -5977,6 +5966,18 @@ class WellPathAicdParameters(PdmObjectBase):
         PdmObjectBase.__init__(self, pb2_object, channel)
         if WellPathAicdParameters.__custom_init__ is not None:
             WellPathAicdParameters.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
+class FileWellPath(WellPath):
+    """
+    Well Paths Loaded From File
+
+    """
+    __custom_init__ = None #: Assign a custom init routine to be run at __init__
+
+    def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
+        WellPath.__init__(self, pb2_object, channel)
+        if FileWellPath.__custom_init__ is not None:
+            FileWellPath.__custom_init__(self, pb2_object=pb2_object, channel=channel)
 
 class WellPathCompletionSettings(PdmObjectBase):
     """
@@ -6057,6 +6058,43 @@ class WellPathCompletions(PdmObjectBase):
         """
         children = self.children("Valves", ValveCollection)
         return children[0] if len(children) > 0 else None
+
+
+class WellPathEnsemble(ModeledWellPath):
+    """
+    A modeled well path where the trajectory is geo-guided for each realization of a reservoir grid ensemble. The well targets define the default trajectory. Only targets located inside the bounding box of the grid, including depth, are moved into the zone. Changes to the configuration or targets recompute the ensemble automatically.
+
+    Attributes:
+        cell_filter (Optional[CellFilter]): Cell Filter
+        fraction (float): Fraction
+        grid_ensemble (Optional[ReservoirGridEnsemble]): Grid Ensemble
+        is_computed (bool): Computed
+        perforation_filter (Optional[CellFilter]): Perforation Filter
+        time_step (int): Time Step
+    """
+    __custom_init__ = None #: Assign a custom init routine to be run at __init__
+
+    def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
+        self.cell_filter: Optional[CellFilter] = None
+        self.fraction: float = 5.000000000000000e-01
+        self.grid_ensemble: Optional[ReservoirGridEnsemble] = None
+        self.is_computed: bool = False
+        self.perforation_filter: Optional[CellFilter] = None
+        self.time_step: int = 0
+        ModeledWellPath.__init__(self, pb2_object, channel)
+        if WellPathEnsemble.__custom_init__ is not None:
+            WellPathEnsemble.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
+    def compute(self, ) -> None:
+        """
+        Compute the geo-guided well path geometry for each realization of the grid ensemble using the current settings and default well targets. Fails if the geometry could not be computed for any realization. The default trajectory is used for realizations where the computation fails, and the failures are logged.
+
+        Arguments:
+            
+        Returns:
+            
+        """
+        self._call_pdm_method_void("Compute")
 
 
 class Fracture(CheckableNamedObject):
@@ -6488,6 +6526,7 @@ def class_dict() -> Dict[str, Type[PdmObjectBase]]:
     classes['WellPathCollection'] = WellPathCollection
     classes['WellPathCompletionSettings'] = WellPathCompletionSettings
     classes['WellPathCompletions'] = WellPathCompletions
+    classes['WellPathEnsemble'] = WellPathEnsemble
     classes['WellPathFracture'] = WellPathFracture
     classes['WellPathGeometry'] = WellPathGeometry
     classes['WellPathSicdParameters'] = WellPathSicdParameters
