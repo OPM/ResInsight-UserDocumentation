@@ -4006,6 +4006,7 @@ class RimStatisticalCalculation(Reservoir):
         input_properties_to_calculate (List[str]): 
         low_percentile (float): Low
         mid_percentile (float): Mid
+        only_create_selected_time_steps (bool): Only Create Selected Time Steps
         percentile_calculation_type (PercentileCalculationType): One of [NearestObservationPercentile, HistogramEstimatedPercentile, InterpolatedObservationPercentile]
         porosity_model (PorosityModelType): One of [MATRIX_MODEL, FRACTURE_MODEL]
         result_type (PropertyType): One of [DYNAMIC_NATIVE, STATIC_NATIVE, SOURSIMRL, GENERATED, INPUT_PROPERTY, FORMATION_NAMES, ALLAN_DIAGRAMS, FLOW_DIAGNOSTICS, INJECTION_FLOODING, QUALITY_CONTROL]
@@ -4028,6 +4029,7 @@ class RimStatisticalCalculation(Reservoir):
         self.input_properties_to_calculate: List[str] = []
         self.low_percentile: float = 1.000000000000000e+01
         self.mid_percentile: float = 5.000000000000000e+01
+        self.only_create_selected_time_steps: bool = True
         self.percentile_calculation_type: PercentileCalculationType = PercentileCalculationType.InterpolatedObservationPercentile
         self.porosity_model: PorosityModelType = PorosityModelType.MATRIX_MODEL
         self.result_type: PropertyType = PropertyType.DYNAMIC_NATIVE
