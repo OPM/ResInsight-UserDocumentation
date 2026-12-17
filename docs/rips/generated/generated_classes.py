@@ -5035,6 +5035,19 @@ class TriangulatedSurface(SurfaceInterface):
         if TriangulatedSurface.__custom_init__ is not None:
             TriangulatedSurface.__custom_init__(self, pb2_object=pb2_object, channel=channel)
 
+    def get_geometry_to_keys(self, vertices_key: str="", triangles_key: str="") -> None:
+        """
+        Get geometry to keys.
+
+        Arguments:
+            vertices_key (str): Key for x, y and depth of each vertex (float64)
+            triangles_key (str): Key for three vertex indices per triangle (uint32)
+        Returns:
+            
+        """
+        self._call_pdm_method_void("GetGeometryToKeys", vertices_key=vertices_key, triangles_key=triangles_key)
+
+
     def get_property_to_key(self, name: str="", value_key: str="") -> None:
         """
         Get property to key.
