@@ -83,7 +83,7 @@ Calculates the angles of the four corners of the top and bottom faces (K- and K+
 
 ### Export Grid Quality Report ###
 
-By right-clicking on the Cell Result entry of a 3D view in the Project Tree, **Export Grid Quality Report** can be selected. A window similiar to this will show up:
+By right-clicking on the Cell Result entry of a 3D view in the Project Tree, **Export Grid Quality Report** can be selected. A window similar to this will show up:
 
 ![](/images/calculated-data/gridqualityexport.png)
 
