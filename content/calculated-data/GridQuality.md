@@ -41,6 +41,12 @@ For every corner point of the bottom face of the cell, checks if the correspondi
 
 Set to 0 otherwise.
 
+#### INACTIVE_NNC_FLAG ####
+
+If an NNC from any face of the cell goes to an inactive cell, this result value is set to 1.
+
+Set to 0 otherwise.
+
 #### ISOLATED_FLAG ####
 
 For every face of an active cell, checks if the neighbour cell is active. If no active neighbour cells are found, the result value is set to 1.
@@ -81,12 +87,36 @@ Calculates the angles of the four corners of the top and bottom faces (K- and K+
 
 Calculates the angles of the four corners of the top and bottom faces (K- and K+), in the XY plane only, and sets the result value to the smallest angle found.
 
+### Additional NNC checks ###
+
+The following checks are done for NNC connections and their results are added to the text report:
+
+#### Connection between inactive cells ####
+
+An NNC is defined between two inactive cells.
+
+#### Connection between non-overlapping cells ####
+
+An NNC is defined between cells that share no common face area.
+
 ### Export Grid Quality Report ###
 
-By right-clicking on the Cell Result entry of a 3D view in the Project Tree, **Export Grid Quality Report** can be selected. A window similar to this will show up:
+To create a grid quality report, right-click on a Grid in the 3d View Project Tree, and choose **Grid Quality Report**. A window similar to this will show up:
 
 ![](/images/calculated-data/gridqualityexport.png)
 
-Here you can select the output file to use as well as how much details to include in the report. 
+Here you can select what to include in the report as well as the limits used for some of the results. 
 
-The report will contain two sections, first a general summary of the grid quality results. Then a *Details* section that you can configure by turning on or off options in the export window, as well as define limits for when to include a cell in the report.
+The report will contain two sections:
+ - A summary of the grid quality results. 
+ - A details section that you can configure by turning on or off options in the export window.
+
+ Click OK to generate the report. A dockable **Report** window will open with three tabs:
+ - *Summary* - a report summary showing the number of cells found for each criteria.
+ - *Details* - detailed listing of cell indexes, pillar columns and NNCs found for each criteria.
+ - *Export* - export the report to a file, optionally including the details.
+
+In the Summary and Details tabs, you can use the right-click menu to copy text and search for a specific text.
+
+A list of I J K cell indexes from the details tab can be used in a User Defined IJK cell filter by copying the range of cells from the details report and right-clicking the Cells property edit in the cell filter property editor and selecting *Paste*.
+
