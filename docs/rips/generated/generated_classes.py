@@ -17,12 +17,24 @@ class CombineMode(StrEnum):
     AND = "AND"
     OR = "OR"
 
+class CompdatExportType(StrEnum):
+    TRANSMISSIBILITIES = "TRANSMISSIBILITIES"
+    WPIMULT_AND_DEFAULT_CONNECTION_FACTORS = "WPIMULT_AND_DEFAULT_CONNECTION_FACTORS"
+
+class CompletionExportSplit(StrEnum):
+    UNIFIED_FILE = "UNIFIED_FILE"
+    SPLIT_ON_WELL = "SPLIT_ON_WELL"
+
 class CompletionType(StrEnum):
     ICD = "ICD"
     ICV = "ICV"
     AICD = "AICD"
     SICD = "SICD"
     UNDEFINED = "UNDEFINED"
+
+class CompsegsSegmentNumber(StrEnum):
+    AssignedBySimulator = "AssignedBySimulator"
+    Exported = "Exported"
 
 class ConductivityType(StrEnum):
     InfiniteConductivity = "InfiniteConductivity"
@@ -38,6 +50,13 @@ class ControlMode(StrEnum):
     BHP = "BHP"
     THP = "THP"
 
+class CrossSectionType(StrEnum):
+    CS_WELL_PATH = "CS_WELL_PATH"
+    CS_SIMULATION_WELL = "CS_SIMULATION_WELL"
+    CS_POLYLINE = "CS_POLYLINE"
+    CS_AZIMUTHLINE = "CS_AZIMUTHLINE"
+    CS_POLYGON = "CS_POLYGON"
+
 class DepthType(StrEnum):
     MEASURED_DEPTH = "MEASURED_DEPTH"
     TRUE_VERTICAL_DEPTH = "TRUE_VERTICAL_DEPTH"
@@ -49,10 +68,6 @@ class DepthUnit(StrEnum):
     UNIT_METER = "UNIT_METER"
     UNIT_FEET = "UNIT_FEET"
     UNIT_NONE = "UNIT_NONE"
-
-class DiameterRoughnessMode(StrEnum):
-    Uniform = "Uniform"
-    Intervals = "Intervals"
 
 class DrillingType(StrEnum):
     STANDARD = "STANDARD"
@@ -89,6 +104,16 @@ class GasInflowEq(StrEnum):
     P_P = "P-P"
     GPP = "GPP"
 
+class GeoMechResultPosition(StrEnum):
+    NODAL = "NODAL"
+    ELEMENT_NODAL = "ELEMENT_NODAL"
+    INTEGRATION_POINT = "INTEGRATION_POINT"
+    ELEMENT_NODAL_FACE = "ELEMENT_NODAL_FACE"
+    FORMATION_NAMES = "FORMATION_NAMES"
+    ELEMENT = "ELEMENT"
+    WELLPATH_DERIVED = "WELLPATH_DERIVED"
+    DIFFERENTIALS = "DIFFERENTIALS"
+
 class GeometryType(StrEnum):
     FULL_3D = "FULL_3D"
     PROJECTED_TO_PLANE = "PROJECTED_TO_PLANE"
@@ -101,6 +126,15 @@ class LengthAndDepth(StrEnum):
     INC = "INC"
     ABS = "ABS"
 
+class LgrSplitType(StrEnum):
+    LGR_PER_CELL = "LGR_PER_CELL"
+    LGR_PER_COMPLETION = "LGR_PER_COMPLETION"
+    LGR_PER_WELL = "LGR_PER_WELL"
+
+class MultipleFracturesAction(StrEnum):
+    APPEND_FRACTURES = "APPEND_FRACTURES"
+    REPLACE_FRACTURES = "REPLACE_FRACTURES"
+
 class NameConflictPolicy(StrEnum):
     FAIL = "FAIL"
     AUTO_RENAME = "AUTO_RENAME"
@@ -112,11 +146,6 @@ class NameSetting(StrEnum):
     CUSTOM_NAME = "CUSTOM_NAME"
 
 class NonDarcyFlowType(StrEnum):
-    None_ = "None"
-    Computed = "Computed"
-    UserDefined = "UserDefined"
-
-class NonDarcyFlowType2(StrEnum):
     None_ = "None"
     Computed = "Computed"
     UserDefined = "UserDefined"
@@ -235,11 +264,16 @@ class ShowDepthGridLines(StrEnum):
     GRID_X_MAJOR = "GRID_X_MAJOR"
     GRID_X_MAJOR_AND_MINOR = "GRID_X_MAJOR_AND_MINOR"
 
-class State(StrEnum):
-    OPEN = "OPEN"
-    SHUT = "SHUT"
+class SnapshotContentType(StrEnum):
+    ALL = "ALL"
+    VIEWS = "VIEWS"
+    PLOTS = "PLOTS"
 
-class State2(StrEnum):
+class SnapshotFileFormat(StrEnum):
+    PNG = "PNG"
+    PDF = "PDF"
+
+class State(StrEnum):
     OPEN = "OPEN"
     SHUT = "SHUT"
 
@@ -256,12 +290,9 @@ class SubsOrientationMode(StrEnum):
     FIXED = "FIXED"
     RANDOM = "RANDOM"
 
-class Type2(StrEnum):
-    CS_WELL_PATH = "CS_WELL_PATH"
-    CS_SIMULATION_WELL = "CS_SIMULATION_WELL"
-    CS_POLYLINE = "CS_POLYLINE"
-    CS_AZIMUTHLINE = "CS_AZIMUTHLINE"
-    CS_POLYGON = "CS_POLYGON"
+class TransScalingWbhpSource(StrEnum):
+    WBHP_SUMMARY = "WBHP_SUMMARY"
+    WBHP_USER_DEFINED = "WBHP_USER_DEFINED"
 
 class ValveType(StrEnum):
     ICV = "ICV"
@@ -272,6 +303,11 @@ class ValveUnits(StrEnum):
     UNITS_METRIC = "UNITS_METRIC"
     UNITS_FIELD = "UNITS_FIELD"
     UNITS_UNKNOWN = "UNITS_UNKNOWN"
+
+class VisibleCellsExportKeyword(StrEnum):
+    FLUXNUM = "FLUXNUM"
+    MULTNUM = "MULTNUM"
+    ACTNUM = "ACTNUM"
 
 class WellState(StrEnum):
     OPEN = "OPEN"
@@ -620,6 +656,43 @@ class Case(PdmObjectBase):
         if Case.__custom_init__ is not None:
             Case.__custom_init__(self, pb2_object=pb2_object, channel=channel)
 
+    def create_view(self, ) -> View:
+        """
+        Create a new 3D view in the case
+
+        Arguments:
+            
+        Returns:
+            View
+        """
+        return self._call_pdm_method_return_value("createView", View)
+
+
+    def replace_grid(self, new_grid_file: str="", project_file: str="") -> None:
+        """
+        Replace the grid file of the case and reload the project
+
+        Arguments:
+            new_grid_file (str): Path to the new grid file (EGRID, GRID, GRDECL or ODB)
+            project_file (str): Optional project file to reload. Defaults to the current project file.
+        Returns:
+            
+        """
+        self._call_pdm_method_void("replaceGrid", new_grid_file=new_grid_file, project_file=project_file)
+
+
+    def set_formation_names(self, formation_names: Optional[FormationNames]=None) -> None:
+        """
+        Set the active formation names of the case
+
+        Arguments:
+            formation_names (Optional[FormationNames]): Formation names object, e.g. from Project.import_formation_names()
+        Returns:
+            
+        """
+        self._call_pdm_method_void("setFormationNames", formation_names=formation_names)
+
+
 class Reservoir(Case):
     """
     Abstract base class for Eclipse Cases
@@ -657,6 +730,42 @@ class Reservoir(Case):
         self._call_pdm_method_void("clear_result_aliases")
 
 
+    def create_lgr_for_completions(self, well_paths: List[WellPath]=[], time_step: int=0, refinement_i: int=1, refinement_j: int=1, refinement_k: int=1, split_type: LgrSplitType=LgrSplitType.LGR_PER_COMPLETION) -> None:
+        """
+        Create temporary local grid refinements around the completions of the given well paths
+
+        Arguments:
+            well_paths (List[WellPath]): Well paths to create LGRs for
+            time_step (int): Zero-based time step index
+            refinement_i (int): Number of refined cells in I direction
+            refinement_j (int): Number of refined cells in J direction
+            refinement_k (int): Number of refined cells in K direction
+            split_type (LgrSplitType): One of [LGR_PER_CELL, LGR_PER_COMPLETION, LGR_PER_WELL]
+        Returns:
+            
+        """
+        self._call_pdm_method_void("createLgrForCompletions", well_paths=well_paths, time_step=time_step, refinement_i=refinement_i, refinement_j=refinement_j, refinement_k=refinement_k, split_type=split_type)
+
+
+    def create_multiple_fractures(self, well_paths: List[WellPath]=[], fracture_template: Optional[FractureTemplate]=None, min_dist_from_well_td: float=1.000000000000000e+02, max_fractures_per_well: int=100, top_layer: int=-1, base_layer: int=-1, spacing: float=3.000000000000000e+02, action: MultipleFracturesAction=MultipleFracturesAction.APPEND_FRACTURES) -> None:
+        """
+        Create multiple fractures along the given well paths using a fracture template
+
+        Arguments:
+            well_paths (List[WellPath]): Well paths to create fractures for
+            fracture_template (Optional[FractureTemplate]): Template used for the created fractures
+            min_dist_from_well_td (float): Minimum distance from the well total depth
+            max_fractures_per_well (int): 
+            top_layer (int): Zero-based K index of the top layer. -1 uses the top of the grid.
+            base_layer (int): Zero-based K index of the base layer. -1 uses the bottom of the grid.
+            spacing (float): Distance between fractures
+            action (MultipleFracturesAction): One of [APPEND_FRACTURES, REPLACE_FRACTURES]
+        Returns:
+            
+        """
+        self._call_pdm_method_void("createMultipleFractures", well_paths=well_paths, fracture_template=fracture_template, min_dist_from_well_td=min_dist_from_well_td, max_fractures_per_well=max_fractures_per_well, top_layer=top_layer, base_layer=base_layer, spacing=spacing, action=action)
+
+
     def data_filter_collection(self) -> Optional[DataFilterCollection]:
         """Data Filters
 
@@ -665,6 +774,35 @@ class Reservoir(Case):
         """
         children = self.children("DataFilterCollection", DataFilterCollection)
         return children[0] if len(children) > 0 else None
+
+
+    def export_completions(self, well_paths: List[WellPath]=[], time_step: int=0, export_folder: str="", custom_file_name: str="", file_split: CompletionExportSplit=CompletionExportSplit.SPLIT_ON_WELL, compdat_export: CompdatExportType=CompdatExportType.TRANSMISSIBILITIES, include_msw: bool=True, use_ntg_horizontally: bool=False, include_perforations: bool=True, include_fishbones: bool=True, include_fractures: bool=True, exclude_main_bore_for_fishbones: bool=False, perform_trans_scaling: bool=False, trans_scaling_time_step: int=0, trans_scaling_wbhp_source: TransScalingWbhpSource=TransScalingWbhpSource.WBHP_SUMMARY, trans_scaling_wbhp: float=2.000000000000000e+02, export_comments: bool=True, export_welspec: bool=True) -> None:
+        """
+        Export completion data (COMPDAT, WELSPECS, MSW keywords etc.) for well paths in this case
+
+        Arguments:
+            well_paths (List[WellPath]): Well paths to export. Empty list exports all visible well paths.
+            time_step (int): Zero-based time step index
+            export_folder (str): Folder to write the export files to
+            custom_file_name (str): Optional file name (without folder) used when FileSplit is UNIFIED_FILE
+            file_split (CompletionExportSplit): One of [UNIFIED_FILE, SPLIT_ON_WELL]
+            compdat_export (CompdatExportType): One of [TRANSMISSIBILITIES, WPIMULT_AND_DEFAULT_CONNECTION_FACTORS]
+            include_msw (bool): Export Multi Segment Well model
+            use_ntg_horizontally (bool): 
+            include_perforations (bool): 
+            include_fishbones (bool): 
+            include_fractures (bool): 
+            exclude_main_bore_for_fishbones (bool): 
+            perform_trans_scaling (bool): 
+            trans_scaling_time_step (int): 
+            trans_scaling_wbhp_source (TransScalingWbhpSource): One of [WBHP_SUMMARY, WBHP_USER_DEFINED]
+            trans_scaling_wbhp (float): 
+            export_comments (bool): Export data source as comments
+            export_welspec (bool): Export WELSPEC keyword
+        Returns:
+            
+        """
+        self._call_pdm_method_void("exportCompletions", well_paths=well_paths, time_step=time_step, export_folder=export_folder, custom_file_name=custom_file_name, file_split=file_split, compdat_export=compdat_export, include_msw=include_msw, use_ntg_horizontally=use_ntg_horizontally, include_perforations=include_perforations, include_fishbones=include_fishbones, include_fractures=include_fractures, exclude_main_bore_for_fishbones=exclude_main_bore_for_fishbones, perform_trans_scaling=perform_trans_scaling, trans_scaling_time_step=trans_scaling_time_step, trans_scaling_wbhp_source=trans_scaling_wbhp_source, trans_scaling_wbhp=trans_scaling_wbhp, export_comments=export_comments, export_welspec=export_welspec)
 
 
     def export_corner_point_grid_internal(self, zcorn_key: str="", coord_key: str="", actnum_key: str="") -> None:
@@ -679,6 +817,57 @@ class Reservoir(Case):
             
         """
         self._call_pdm_method_void("export_corner_point_grid_internal", zcorn_key=zcorn_key, coord_key=coord_key, actnum_key=actnum_key)
+
+
+    def export_lgr_for_completions(self, well_paths: List[WellPath]=[], time_step: int=0, export_folder: str="", refinement_i: int=1, refinement_j: int=1, refinement_k: int=1, split_type: LgrSplitType=LgrSplitType.LGR_PER_COMPLETION) -> None:
+        """
+        Export local grid refinements around the completions of the given well paths to CARFIN files
+
+        Arguments:
+            well_paths (List[WellPath]): Well paths to export LGRs for
+            time_step (int): Zero-based time step index
+            export_folder (str): Folder to write the export files to
+            refinement_i (int): Number of refined cells in I direction
+            refinement_j (int): Number of refined cells in J direction
+            refinement_k (int): Number of refined cells in K direction
+            split_type (LgrSplitType): One of [LGR_PER_CELL, LGR_PER_COMPLETION, LGR_PER_WELL]
+        Returns:
+            
+        """
+        self._call_pdm_method_void("exportLgrForCompletions", well_paths=well_paths, time_step=time_step, export_folder=export_folder, refinement_i=refinement_i, refinement_j=refinement_j, refinement_k=refinement_k, split_type=split_type)
+
+
+    def export_msw_completions(self, well_paths: List[WellPath]=[], export_folder: str="", file_split: CompletionExportSplit=CompletionExportSplit.SPLIT_ON_WELL, include_perforations: bool=True, include_fishbones: bool=True, include_fractures: bool=True) -> None:
+        """
+        Export the Multi Segment Well model keywords for well paths in this case
+
+        Arguments:
+            well_paths (List[WellPath]): Well paths to export
+            export_folder (str): Folder to write the export files to
+            file_split (CompletionExportSplit): One of [UNIFIED_FILE, SPLIT_ON_WELL]
+            include_perforations (bool): 
+            include_fishbones (bool): 
+            include_fractures (bool): 
+        Returns:
+            
+        """
+        self._call_pdm_method_void("exportMswCompletions", well_paths=well_paths, export_folder=export_folder, file_split=file_split, include_perforations=include_perforations, include_fishbones=include_fishbones, include_fractures=include_fractures)
+
+
+    def export_property(self, time_step: int=-1, property_name: str="", eclipse_keyword: str="", undefined_value: float=0.000000000000000e+00, export_file: str="") -> None:
+        """
+        Export a cell property of the case to a GRDECL style text file
+
+        Arguments:
+            time_step (int): Zero-based time step index. Ignored for static properties.
+            property_name (str): Name of the property to export
+            eclipse_keyword (str): Keyword written to the file header. Defaults to the property name.
+            undefined_value (float): Value written for undefined cells
+            export_file (str): Full path of the file to write
+        Returns:
+            
+        """
+        self._call_pdm_method_void("exportProperty", time_step=time_step, property_name=property_name, eclipse_keyword=eclipse_keyword, undefined_value=undefined_value, export_file=export_file)
 
 
     def export_values_internal(self, coordinate_x: str="", coordinate_y: str="", coordinate_z: str="", result_key: str="", property_type: str="", property_name: str="", time_step: int=0, porosity_model: str="") -> None:
@@ -773,7 +962,7 @@ class CurveIntersection(PdmObjectBase):
         name (str): Name
         points (List[List[float]]): Points
         simulation_well (Optional[SimulationWell]): Simulation Well
-        type (Type2): One of [CS_WELL_PATH, CS_SIMULATION_WELL, CS_POLYLINE, CS_AZIMUTHLINE, CS_POLYGON]
+        type (CrossSectionType): One of [CS_WELL_PATH, CS_SIMULATION_WELL, CS_POLYLINE, CS_AZIMUTHLINE, CS_POLYGON]
         well_path (Optional[WellPath]): Well Path        
     """
     __custom_init__ = None #: Assign a custom init routine to be run at __init__
@@ -782,7 +971,7 @@ class CurveIntersection(PdmObjectBase):
         self.name: str = "Intersection Name"
         self.points: List[List[float]] = []
         self.simulation_well: Optional[SimulationWell] = None
-        self.type: Type2 = Type2.CS_POLYLINE
+        self.type: CrossSectionType = CrossSectionType.CS_POLYLINE
         self.well_path: Optional[WellPath] = None
         PdmObjectBase.__init__(self, pb2_object, channel)
         if CurveIntersection.__custom_init__ is not None:
@@ -978,6 +1167,35 @@ class EclipseCase(Reservoir):
         Reservoir.__init__(self, pb2_object, channel)
         if EclipseCase.__custom_init__ is not None:
             EclipseCase.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
+    def create_saturation_pressure_plots(self, time_step: int=0) -> None:
+        """
+        Create saturation pressure plots (PRESSURE vs PBUB/PDEW per EQUIL region) for the case
+
+        Arguments:
+            time_step (int): Zero-based time step index
+        Returns:
+            
+        """
+        self._call_pdm_method_void("createSaturationPressurePlots", time_step=time_step)
+
+
+    def export_flow_characteristics(self, time_steps: List[int]=[], injectors: List[str]=[], producers: List[str]=[], file_name: str="", minimum_communication: float=0.000000000000000e+00, aquifer_cell_threshold: float=1.000000000000000e-01) -> None:
+        """
+        Export flow characteristics computed by flow diagnostics to a text file
+
+        Arguments:
+            time_steps (List[int]): Zero-based time step indices
+            injectors (List[str]): Injector well names
+            producers (List[str]): Producer well names
+            file_name (str): File to write. Relative paths are resolved against the project folder.
+            minimum_communication (float): 
+            aquifer_cell_threshold (float): 
+        Returns:
+            
+        """
+        self._call_pdm_method_void("exportFlowCharacteristics", time_steps=time_steps, injectors=injectors, producers=producers, file_name=file_name, minimum_communication=minimum_communication, aquifer_cell_threshold=aquifer_cell_threshold)
+
 
 class ElasticProperties(PdmObjectBase):
     """
@@ -1396,7 +1614,7 @@ class FishbonesCollection(CheckableNamedObject):
             sub_locations (List[float]): 
             drilling_type (DrillingType): One of [STANDARD, EXTENDED, ACID_JETTING]
         Returns:
-            FishbonesMultipleSubs
+            Fishbones
         """
         return self._call_pdm_method_return_value("AppendFishbones", Fishbones, sub_locations=sub_locations, drilling_type=drilling_type)
 
@@ -1439,6 +1657,7 @@ class Fishbones(PdmObjectBase):
     Fishbones is a completion type used to add multiple short laterals to the main well bore.
 
     Attributes:
+        fixed_installation_rotation_angle (float):   Fixed Angle [deg]
         icd_count (int): ICDs per Sub
         icd_flow_coefficient (float): ICD Flow Coefficient
         icd_orifice_diameter (float): ICD Orifice Diameter [mm]
@@ -1457,6 +1676,7 @@ class Fishbones(PdmObjectBase):
     __custom_init__ = None #: Assign a custom init routine to be run at __init__
 
     def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
+        self.fixed_installation_rotation_angle: float = 0.000000000000000e+00
         self.icd_count: int = 2
         self.icd_flow_coefficient: float = 1.500000000000000e+00
         self.icd_orifice_diameter: float = 7.000000000000000e+00
@@ -1474,6 +1694,21 @@ class Fishbones(PdmObjectBase):
         PdmObjectBase.__init__(self, pb2_object, channel)
         if Fishbones.__custom_init__ is not None:
             Fishbones.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
+class FormationNames(PdmObjectBase):
+    """
+    Formation names imported from a .lyr or similar file
+
+    Attributes:
+        formation_names_file_name (Optional[str]): File Name
+    """
+    __custom_init__ = None #: Assign a custom init routine to be run at __init__
+
+    def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
+        self.formation_names_file_name: Optional[str] = None
+        PdmObjectBase.__init__(self, pb2_object, channel)
+        if FormationNames.__custom_init__ is not None:
+            FormationNames.__custom_init__(self, pb2_object=pb2_object, channel=channel)
 
 class FractureSurface(SurfaceInterface):
     __custom_init__ = None #: Assign a custom init routine to be run at __init__
@@ -1545,6 +1780,37 @@ class GeoMechPartCollection(PdmObjectBase):
         return self.children("Parts", GeoMechPart)
 
 
+class GeoMechResult(PdmObjectBase):
+    """
+    A geomechanical result definition
+
+    Attributes:
+        result_component_name (str): Component
+        result_field_name (str): Field Name
+        result_position_type (GeoMechResultPosition): One of [NODAL, ELEMENT_NODAL, INTEGRATION_POINT, ELEMENT_NODAL_FACE, FORMATION_NAMES, ELEMENT, WELLPATH_DERIVED, DIFFERENTIALS]
+    """
+    __custom_init__ = None #: Assign a custom init routine to be run at __init__
+
+    def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
+        self.result_component_name: str = ""
+        self.result_field_name: str = ""
+        self.result_position_type: GeoMechResultPosition = GeoMechResultPosition.NODAL
+        PdmObjectBase.__init__(self, pb2_object, channel)
+        if GeoMechResult.__custom_init__ is not None:
+            GeoMechResult.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
+class GeoMechCellColors(GeoMechResult):
+    """
+    Geomechanical cell colors
+
+    """
+    __custom_init__ = None #: Assign a custom init routine to be run at __init__
+
+    def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
+        GeoMechResult.__init__(self, pb2_object, channel)
+        if GeoMechCellColors.__custom_init__ is not None:
+            GeoMechCellColors.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
 class ViewWindow(PdmObjectBase):
     """
     The Base Class for all Views and Plots in ResInsight
@@ -1556,6 +1822,22 @@ class ViewWindow(PdmObjectBase):
         PdmObjectBase.__init__(self, pb2_object, channel)
         if ViewWindow.__custom_init__ is not None:
             ViewWindow.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
+    def export_snapshot(self, export_folder: str="", prefix: str="", width: int=-1, height: int=-1, file_format: SnapshotFileFormat=SnapshotFileFormat.PNG) -> None:
+        """
+        Export a snapshot of the view or plot to a file
+
+        Arguments:
+            export_folder (str): Folder to export to. Defaults to the 'snapshots' folder next to the project file.
+            prefix (str): Prefix for the generated file name
+            width (int): Image width in pixels. Use -1 for the current size.
+            height (int): Image height in pixels. Use -1 for the current size.
+            file_format (SnapshotFileFormat): One of [PNG, PDF]
+        Returns:
+            
+        """
+        self._call_pdm_method_void("exportSnapshot", export_folder=export_folder, prefix=prefix, width=width, height=height, file_format=file_format)
+
 
 class View(ViewWindow):
     """
@@ -1587,6 +1869,33 @@ class View(ViewWindow):
         ViewWindow.__init__(self, pb2_object, channel)
         if View.__custom_init__ is not None:
             View.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
+    def clone(self, ) -> View:
+        """
+        Clone the view and add the copy to the same case
+
+        Arguments:
+            
+        Returns:
+            View
+        """
+        return self._call_pdm_method_return_value("clone", View)
+
+
+    def export_contour_map_to_text(self, export_file_name: str="", export_local_coordinates: bool=False, undefined_value_label: str="NaN", exclude_undefined_values: bool=False) -> None:
+        """
+        Export the contour map of a contour map view to a text file
+
+        Arguments:
+            export_file_name (str): Full path of the file to write
+            export_local_coordinates (bool): Export local coordinates instead of UTM
+            undefined_value_label (str): Text written for undefined values
+            exclude_undefined_values (bool): Skip undefined values
+        Returns:
+            
+        """
+        self._call_pdm_method_void("exportContourMapToText", export_file_name=export_file_name, export_local_coordinates=export_local_coordinates, undefined_value_label=undefined_value_label, exclude_undefined_values=exclude_undefined_values)
+
 
     def set_polygon_visible(self, polygon: Optional[Polygon]=None, visible: bool=True) -> None:
         """
@@ -1627,6 +1936,18 @@ class View(ViewWindow):
         self._call_pdm_method_void("set_surface_visible", surface=surface, visible=visible)
 
 
+    def set_time_step(self, time_step: int=0) -> None:
+        """
+        Set the current time step of the view
+
+        Arguments:
+            time_step (int): Zero-based time step index
+        Returns:
+            
+        """
+        self._call_pdm_method_void("setTimeStep", time_step=time_step)
+
+
 class GeoMechView(View):
     """
     The Geomechanical 3d View
@@ -1638,6 +1959,16 @@ class GeoMechView(View):
         View.__init__(self, pb2_object, channel)
         if GeoMechView.__custom_init__ is not None:
             GeoMechView.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
+    def cell_result(self) -> Optional[GeoMechCellColors]:
+        """Color Result
+
+        Returns:
+             GeoMechCellColors
+        """
+        children = self.children("CellResult", GeoMechCellColors)
+        return children[0] if len(children) > 0 else None
+
 
 class GridCaseSurface(SurfaceInterface):
     """
@@ -1766,14 +2097,6 @@ class ImportedWellLog(WellLog):
         if ImportedWellLog.__custom_init__ is not None:
             ImportedWellLog.__custom_init__(self, pb2_object=pb2_object, channel=channel)
 
-class IntersectionCollection(PdmObjectBase):
-    __custom_init__ = None #: Assign a custom init routine to be run at __init__
-
-    def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
-        PdmObjectBase.__init__(self, pb2_object, channel)
-        if IntersectionCollection.__custom_init__ is not None:
-            IntersectionCollection.__custom_init__(self, pb2_object=pb2_object, channel=channel)
-
 class WellEvent(PdmObjectBase):
     """
     WellEvent
@@ -1790,6 +2113,26 @@ class WellEvent(PdmObjectBase):
         PdmObjectBase.__init__(self, pb2_object, channel)
         if WellEvent.__custom_init__ is not None:
             WellEvent.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
+class InsertDateEvent(WellEvent):
+    """
+    InsertDateEvent
+
+    """
+    __custom_init__ = None #: Assign a custom init routine to be run at __init__
+
+    def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
+        WellEvent.__init__(self, pb2_object, channel)
+        if InsertDateEvent.__custom_init__ is not None:
+            InsertDateEvent.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
+class IntersectionCollection(PdmObjectBase):
+    __custom_init__ = None #: Assign a custom init routine to be run at __init__
+
+    def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
+        PdmObjectBase.__init__(self, pb2_object, channel)
+        if IntersectionCollection.__custom_init__ is not None:
+            IntersectionCollection.__custom_init__(self, pb2_object=pb2_object, channel=channel)
 
 class KeywordEvent(WellEvent):
     """
@@ -1888,7 +2231,7 @@ class WellPath(PdmObjectBase):
             sub_locations (List[float]): 
             drilling_type (DrillingType): One of [STANDARD, EXTENDED, ACID_JETTING]
         Returns:
-            FishbonesMultipleSubs
+            Fishbones
         """
         return self._call_pdm_method_return_optional_value("AppendFishbones", Fishbones, sub_locations=sub_locations, drilling_type=drilling_type)
 
@@ -1955,6 +2298,19 @@ class WellPath(PdmObjectBase):
         return self._call_pdm_method_return_optional_value("EnableOutletValve", WellPathValve, enable=enable, icv_template=icv_template, use_custom_valve_md=use_custom_valve_md, custom_valve_md=custom_valve_md)
 
 
+    def export_geometry(self, export_folder: str="", md_step_size: float=5.000000000000000e+00) -> None:
+        """
+        Export the well path geometry to a .dev file named after the well path
+
+        Arguments:
+            export_folder (str): Folder to write the .dev file to. Created if it does not exist.
+            md_step_size (float): Resolution of the exported well path along measured depth
+        Returns:
+            
+        """
+        self._call_pdm_method_void("exportGeometry", export_folder=export_folder, md_step_size=md_step_size)
+
+
     def extract_well_path_properties_internal(self, resampling_interval: float=1.000000000000000e+01, coordinate_x: str="", coordinate_y: str="", coordinate_z: str="", measured_depth: str="", azimuth: str="", inclination: str="", dogleg: str="") -> None:
         """
         Extract Well Path Properties
@@ -1974,18 +2330,6 @@ class WellPath(PdmObjectBase):
         self._call_pdm_method_void("ExtractWellPathPropertiesInternal", resampling_interval=resampling_interval, coordinate_x=coordinate_x, coordinate_y=coordinate_y, coordinate_z=coordinate_z, measured_depth=measured_depth, azimuth=azimuth, inclination=inclination, dogleg=dogleg)
 
 
-    def msw_settings(self, ) -> Optional[MswSettings]:
-        """
-        Multi Segment Well Settings
-
-        Arguments:
-            
-        Returns:
-            RimMswCompletionParameters
-        """
-        return self._call_pdm_method_return_optional_value("MswSettings", MswSettings)
-
-
     def parent_branch(self, ) -> Optional[WellPath]:
         """
         Parent Branch
@@ -1993,9 +2337,21 @@ class WellPath(PdmObjectBase):
         Arguments:
             
         Returns:
-            WellPathBase
+            WellPath
         """
         return self._call_pdm_method_return_optional_value("ParentBranch", WellPath)
+
+
+    def segment_collection(self, ) -> Optional[SegmentCollection]:
+        """
+        Segment Collection
+
+        Arguments:
+            
+        Returns:
+            SegmentCollection
+        """
+        return self._call_pdm_method_return_optional_value("SegmentCollection", SegmentCollection)
 
 
     def tie_in(self, ) -> Optional[WellPathTimeIn]:
@@ -2005,7 +2361,7 @@ class WellPath(PdmObjectBase):
         Arguments:
             
         Returns:
-            RimWellPathTieIn
+            WellPathTimeIn
         """
         return self._call_pdm_method_return_optional_value("TieIn", WellPathTimeIn)
 
@@ -2071,12 +2427,14 @@ class MultiPlot(PlotWindow):
     Attributes:
         number_of_columns (NumberOfColumns): One of [1, 2, 3, 4]
         rows_per_page (RowsPerPage): One of [1, 2, 3, 4]
+        use_common_legend (bool): Use Common Legend
     """
     __custom_init__ = None #: Assign a custom init routine to be run at __init__
 
     def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
         self.number_of_columns: NumberOfColumns = NumberOfColumns._2
         self.rows_per_page: RowsPerPage = RowsPerPage._2
+        self.use_common_legend: bool = False
         PlotWindow.__init__(self, pb2_object, channel)
         if MultiPlot.__custom_init__ is not None:
             MultiPlot.__custom_init__(self, pb2_object=pb2_object, channel=channel)
@@ -2088,6 +2446,20 @@ class MultiSummaryPlot(MultiPlot):
         MultiPlot.__init__(self, pb2_object, channel)
         if MultiSummaryPlot.__custom_init__ is not None:
             MultiSummaryPlot.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
+    def append_subplot(self, summary_cases: List[SummaryCase]=[], ensembles: List[SummaryEnsemble]=[], address: str="") -> SummaryPlot:
+        """
+        Append a new subplot to the summary plot
+
+        Arguments:
+            summary_cases (List[SummaryCase]): Summary Cases
+            ensembles (List[SummaryEnsemble]): Ensembles plotted together in the subplot
+            address (str): Formatted address string specifying the plot options
+        Returns:
+            SummaryPlot
+        """
+        return self._call_pdm_method_return_value("AppendSubplot", SummaryPlot, summary_cases=summary_cases, ensembles=ensembles, address=address)
+
 
 class NonDarcyPerforationParameters(PdmObjectBase):
     """
@@ -2525,6 +2897,60 @@ class GeoMechCase(Case):
         if GeoMechCase.__custom_init__ is not None:
             GeoMechCase.__custom_init__(self, pb2_object=pb2_object, channel=channel)
 
+    def create_well_bore_stability_plot(self, well_path: Optional[WellPath]=None, time_step: int=0) -> WellBoreStabilityPlot:
+        """
+        Create a Well Bore Stability plot for a well path in this case
+
+        Arguments:
+            well_path (Optional[WellPath]): Well path to create the plot for
+            time_step (int): Zero-based time step index
+        Returns:
+            WellBoreStabilityPlot
+        """
+        return self._call_pdm_method_return_value("createWellBoreStabilityPlot", WellBoreStabilityPlot, well_path=well_path, time_step=time_step)
+
+
+    def read_result_values_internal(self, result_position: GeoMechResultPosition=GeoMechResultPosition.ELEMENT_NODAL, field_name: str="", component_name: str="", time_step: int=0, frame_index: int=-1, key: str="") -> None:
+        """
+        Read GeoMech result values
+
+        Arguments:
+            result_position (GeoMechResultPosition): One of [NODAL, ELEMENT_NODAL, INTEGRATION_POINT, ELEMENT_NODAL_FACE, FORMATION_NAMES, ELEMENT, WELLPATH_DERIVED, DIFFERENTIALS]
+            field_name (str): 
+            component_name (str): 
+            time_step (int): Zero-based time step index
+            frame_index (int): Zero-based frame index. Negative selects the last frame
+            key (str): 
+        Returns:
+            
+        """
+        self._call_pdm_method_void("ReadResultValuesInternal", result_position=result_position, field_name=field_name, component_name=component_name, time_step=time_step, frame_index=frame_index, key=key)
+
+
+    def result_names_internal(self, result_position: GeoMechResultPosition=GeoMechResultPosition.ELEMENT_NODAL) -> DataContainerString:
+        """
+        Result names for this case.
+
+        Arguments:
+            result_position (GeoMechResultPosition): One of [NODAL, ELEMENT_NODAL, INTEGRATION_POINT, ELEMENT_NODAL_FACE, FORMATION_NAMES, ELEMENT, WELLPATH_DERIVED, DIFFERENTIALS]
+        Returns:
+            DataContainerString
+        """
+        return self._call_pdm_method_return_value("ResultNamesInternal", DataContainerString, result_position=result_position)
+
+
+    def time_step_strings_internal(self, ) -> DataContainerString:
+        """
+        Time step strings for this case.
+
+        Arguments:
+            
+        Returns:
+            DataContainerString
+        """
+        return self._call_pdm_method_return_value("TimeStepStringsInternal", DataContainerString)
+
+
     def views(self) -> List[GeoMechView]:
         """All GeoMech Views in the Case
 
@@ -2546,6 +2972,30 @@ class Project(PdmObjectBase):
         if Project.__custom_init__ is not None:
             Project.__custom_init__(self, pb2_object=pb2_object, channel=channel)
 
+    def create_generic_view(self, name: str="") -> GenericView:
+        """
+        Create a case-less 3D view
+
+        Arguments:
+            name (str): 
+        Returns:
+            GenericView
+        """
+        return self._call_pdm_method_return_value("createGenericView", GenericView, name=name)
+
+
+    def create_grid_case_group(self, case_paths: List[str]=[]) -> GridCaseGroup:
+        """
+        Create a grid case group from a list of grid files with identical grids
+
+        Arguments:
+            case_paths (List[str]): Paths to the grid files
+        Returns:
+            GridCaseGroup
+        """
+        return self._call_pdm_method_return_value("createGridCaseGroup", GridCaseGroup, case_paths=case_paths)
+
+
     def create_grid_from_key_values(self, name: str="", nx: int=0, ny: int=0, nz: int=0, coord_key: str="", zcorn_key: str="", actnum_key: str="") -> CornerPointCase:
         """
         Create Grid From Key Values
@@ -2564,6 +3014,35 @@ class Project(PdmObjectBase):
         return self._call_pdm_method_return_value("createGridFromKeyValues", CornerPointCase, name=name, nx=nx, ny=ny, nz=nz, coord_key=coord_key, zcorn_key=zcorn_key, actnum_key=actnum_key)
 
 
+    def export_snapshots(self, content_type: SnapshotContentType=SnapshotContentType.ALL, export_folder: str="", prefix: str="", width: int=-1, height: int=-1, plot_file_format: SnapshotFileFormat=SnapshotFileFormat.PNG) -> None:
+        """
+        Export snapshots of all 3D views and/or plots in the project
+
+        Arguments:
+            content_type (SnapshotContentType): One of [ALL, VIEWS, PLOTS]
+            export_folder (str): Folder to export to. Defaults to the 'snapshots' folder next to the project file.
+            prefix (str): Prefix for the generated file names
+            width (int): Image width in pixels. Use -1 for the current size.
+            height (int): Image height in pixels. Use -1 for the current size.
+            plot_file_format (SnapshotFileFormat): One of [PNG, PDF]
+        Returns:
+            
+        """
+        self._call_pdm_method_void("exportSnapshots", content_type=content_type, export_folder=export_folder, prefix=prefix, width=width, height=height, plot_file_format=plot_file_format)
+
+
+    def import_formation_names(self, formation_files: List[str]=[]) -> FormationNames:
+        """
+        Import formation names from files and return the formation names object
+
+        Arguments:
+            formation_files (List[str]): Formation files to import (.lyr, .fmu, ...)
+        Returns:
+            FormationNames
+        """
+        return self._call_pdm_method_return_value("importFormationNames", FormationNames, formation_files=formation_files)
+
+
     def import_summary_case(self, file_name: str="") -> FileSummaryCase:
         """
         Import Summary Case
@@ -2576,6 +3055,19 @@ class Project(PdmObjectBase):
         return self._call_pdm_method_return_value("importSummaryCase", FileSummaryCase, file_name=file_name)
 
 
+    def import_summary_ensemble(self, file_names: List[str]=[], ensemble_name: str="") -> SummaryEnsemble:
+        """
+        Import summary files as one ensemble
+
+        Arguments:
+            file_names (List[str]): Summary files (SMSPEC), one for each realization
+            ensemble_name (str): Ensemble name. Automatically generated if empty
+        Returns:
+            SummaryEnsemble
+        """
+        return self._call_pdm_method_return_value("importSummaryEnsemble", SummaryEnsemble, file_names=file_names, ensemble_name=ensemble_name)
+
+
     def link_views(self, views: List[View]=[]) -> None:
         """
         Link the specified 3D views
@@ -2586,6 +3078,32 @@ class Project(PdmObjectBase):
             
         """
         self._call_pdm_method_void("linkViews", views=views)
+
+
+    def load_case(self, path: str="", grid_only: bool=False) -> Case:
+        """
+        Load a grid case from file and add it to the project
+
+        Arguments:
+            path (str): Path to the grid file (EGRID, GRID, GRDECL or ROFF) or geomechanical case (ODB, INP or PVD)
+            grid_only (bool): Load the grid geometry only, without results
+        Returns:
+            Case
+        """
+        return self._call_pdm_method_return_value("loadCase", Case, path=path, grid_only=grid_only)
+
+
+    def run_octave_script(self, path: str="", cases: List[Case]=[]) -> None:
+        """
+        Run an Octave script once per case. Empty case list means all Eclipse cases.
+
+        Arguments:
+            path (str): Path to the Octave script
+            cases (List[Case]): Cases to run the script for. Empty means all Eclipse cases.
+        Returns:
+            
+        """
+        self._call_pdm_method_void("runOctaveScript", path=path, cases=cases)
 
 
     def summary_case(self, case_id: int=-1) -> Optional[FileSummaryCase]:
@@ -2655,7 +3173,7 @@ class Project(PdmObjectBase):
         Arguments:
             
         Returns:
-            WellPaths
+            WellPathCollection
         """
         return self._call_pdm_method_return_value("wellPathCollection", WellPathCollection)
 
@@ -2698,7 +3216,7 @@ class EclipseView(View):
             name (str): 
             faults (List[FaultInView]): 
         Returns:
-            RimFaultDistance
+            FaultDistance
         """
         return self._call_pdm_method_return_value("add_fault_distance", FaultDistance, name=name, faults=faults)
 
@@ -2711,6 +3229,35 @@ class EclipseView(View):
         """
         children = self.children("CellResult", CellColors)
         return children[0] if len(children) > 0 else None
+
+
+    def export_current_property(self, export_file: str="", undefined_value: float=0.000000000000000e+00) -> None:
+        """
+        Export the cell result currently shown in the view to a GRDECL style text file
+
+        Arguments:
+            export_file (str): Full path of the file to write
+            undefined_value (float): Value written for undefined cells
+        Returns:
+            
+        """
+        self._call_pdm_method_void("exportCurrentProperty", export_file=export_file, undefined_value=undefined_value)
+
+
+    def export_visible_cells(self, export_file: str="", export_keyword: VisibleCellsExportKeyword=VisibleCellsExportKeyword.FLUXNUM, visible_active_cells_value: int=1, hidden_active_cells_value: int=0, inactive_cells_value: int=0) -> None:
+        """
+        Export a GRDECL keyword with one value per cell based on cell visibility in the view
+
+        Arguments:
+            export_file (str): Full path of the file to write
+            export_keyword (VisibleCellsExportKeyword): One of [FLUXNUM, MULTNUM, ACTNUM]
+            visible_active_cells_value (int): Value for visible active cells
+            hidden_active_cells_value (int): Value for hidden active cells
+            inactive_cells_value (int): Value for inactive cells
+        Returns:
+            
+        """
+        self._call_pdm_method_void("exportVisibleCells", export_file=export_file, export_keyword=export_keyword, visible_active_cells_value=visible_active_cells_value, hidden_active_cells_value=hidden_active_cells_value, inactive_cells_value=inactive_cells_value)
 
 
     def fault_collection(self) -> Optional[FaultInViewCollection]:
@@ -2835,6 +3382,39 @@ class EclipseCaseEnsemble(NamedObject):
         if EclipseCaseEnsemble.__custom_init__ is not None:
             EclipseCaseEnsemble.__custom_init__(self, pb2_object=pb2_object, channel=channel)
 
+class EnsembleCurveSet(PdmObjectBase):
+    """
+    A curve set for a summary ensemble
+
+    """
+    __custom_init__ = None #: Assign a custom init routine to be run at __init__
+
+    def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
+        PdmObjectBase.__init__(self, pb2_object, channel)
+        if EnsembleCurveSet.__custom_init__ is not None:
+            EnsembleCurveSet.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
+class EnsembleCurveSetCollection(PdmObjectBase):
+    """
+    A collection of ensemble curve sets
+
+    """
+    __custom_init__ = None #: Assign a custom init routine to be run at __init__
+
+    def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
+        PdmObjectBase.__init__(self, pb2_object, channel)
+        if EnsembleCurveSetCollection.__custom_init__ is not None:
+            EnsembleCurveSetCollection.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
+    def ensemble_curve_sets(self) -> List[EnsembleCurveSet]:
+        """Ensemble Curve Sets
+
+        Returns:
+             List[EnsembleCurveSet]
+        """
+        return self.children("EnsembleCurveSets", EnsembleCurveSet)
+
+
 class FaultDistance(PdmObjectBase):
     """
     Per-cell distance to a selected subset of faults
@@ -2871,6 +3451,18 @@ class FaultDistanceCollection(PdmObjectBase):
         return self.children("FaultDistances", FaultDistance)
 
 
+class GenericView(View):
+    """
+    A 3D view not tied to any grid case
+
+    """
+    __custom_init__ = None #: Assign a custom init routine to be run at __init__
+
+    def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
+        View.__init__(self, pb2_object, channel)
+        if GenericView.__custom_init__ is not None:
+            GenericView.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
 class GeoMechContourMap(GeoMechView):
     """
     A contour map for GeoMech cases
@@ -2900,16 +3492,29 @@ class GridCaseGroup(PdmObjectBase):
         if GridCaseGroup.__custom_init__ is not None:
             GridCaseGroup.__custom_init__(self, pb2_object=pb2_object, channel=channel)
 
-    def create_statistics_case(self, ) -> RimStatisticalCalculation:
+    def create_statistics_case(self, populate_result_selection: bool=False) -> RimStatisticalCalculation:
         """
-        The Abstract Base Class for the Project Data Model
+        Create a new statistics case in the grid case group
 
         Arguments:
-            
+            populate_result_selection (bool): Select all available source properties for statistics. When false, no properties are selected and set_source_properties() must be called before compute_statistics().
         Returns:
             RimStatisticalCalculation
         """
-        return self._call_pdm_method_return_value("create_statistics_case", RimStatisticalCalculation)
+        return self._call_pdm_method_return_value("create_statistics_case", RimStatisticalCalculation, populate_result_selection=populate_result_selection)
+
+
+    def replace_source_cases(self, grid_files: List[str]=[], project_file: str="") -> None:
+        """
+        Replace all source cases of the group with the given grid files and reload the project
+
+        Arguments:
+            grid_files (List[str]): Paths to the new grid files
+            project_file (str): Optional project file to reload. Defaults to the current project file.
+        Returns:
+            
+        """
+        self._call_pdm_method_void("replaceSourceCases", grid_files=grid_files, project_file=project_file)
 
 
 class MswSettings(PdmObjectBase):
@@ -2918,7 +3523,6 @@ class MswSettings(PdmObjectBase):
 
     Attributes:
         custom_values_for_lateral (bool): Custom Values for Lateral
-        diameter_roughness_mode (DiameterRoughnessMode): One of [Uniform, Intervals]
         enforce_max_segment_length (bool): Enforce Max Segment Length
         length_and_depth (LengthAndDepth): One of [INC, ABS]
         liner_diameter (float): Liner Inner Diameter
@@ -2932,7 +3536,6 @@ class MswSettings(PdmObjectBase):
 
     def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
         self.custom_values_for_lateral: bool = False
-        self.diameter_roughness_mode: DiameterRoughnessMode = DiameterRoughnessMode.Uniform
         self.enforce_max_segment_length: bool = False
         self.length_and_depth: LengthAndDepth = LengthAndDepth.ABS
         self.liner_diameter: float = 1.520000000000000e-01
@@ -2997,6 +3600,24 @@ class ReservoirGridEnsemble(NamedObject):
         if ReservoirGridEnsemble.__custom_init__ is not None:
             ReservoirGridEnsemble.__custom_init__(self, pb2_object=pb2_object, channel=channel)
 
+    def data_filter_collection(self) -> Optional[DataFilterCollection]:
+        """Data Filters
+
+        Returns:
+             DataFilterCollection
+        """
+        children = self.children("DataFilterCollection", DataFilterCollection)
+        return children[0] if len(children) > 0 else None
+
+
+class RimRoffCaseSumo(Reservoir):
+    __custom_init__ = None #: Assign a custom init routine to be run at __init__
+
+    def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
+        Reservoir.__init__(self, pb2_object, channel)
+        if RimRoffCaseSumo.__custom_init__ is not None:
+            RimRoffCaseSumo.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
 class RimStatisticalCalculation(Reservoir):
     """
     Attributes:
@@ -3056,16 +3677,16 @@ class RimStatisticalCalculation(Reservoir):
         self._call_pdm_method_void("clear_source_properties")
 
 
-    def compute_statistics(self, ) -> None:
+    def compute_statistics(self, update_views: bool=False) -> None:
         """
-        The Abstract Base Class for the Project Data Model
+        Compute statistics for the selected source properties
 
         Arguments:
-            
+            update_views (bool): Update the 3D views of the case after computing, and create a view if none exists
         Returns:
             
         """
-        self._call_pdm_method_void("compute_statistics")
+        self._call_pdm_method_void("compute_statistics", update_views=update_views)
 
 
     def set_source_properties(self, property_type: str="", property_names: List[str]=[]) -> None:
@@ -3118,6 +3739,125 @@ class RoffCase(Reservoir):
         if RoffCase.__custom_init__ is not None:
             RoffCase.__custom_init__(self, pb2_object=pb2_object, channel=channel)
 
+class SegmentCollection(PdmObjectBase):
+    """
+    SegmentCollection
+
+    Attributes:
+        compsegs_segment_number (CompsegsSegmentNumber): One of [AssignedBySimulator, Exported]
+        custom_values_for_lateral (bool): Custom Values for Lateral
+        liner_diameter (float): Liner Inner Diameter
+        reference_md_type (ReferenceMdType): One of [GridEntryPoint, UserDefined]
+        roughness_factor (float): Roughness Factor
+        single_segment_after_last_perforation (bool): Single Segment After Last Perforation
+        single_segment_before_first_perforation (bool): Single Segment Before First Perforation
+        user_defined_reference_md (float): User Defined Reference MD
+    """
+    __custom_init__ = None #: Assign a custom init routine to be run at __init__
+
+    def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
+        self.compsegs_segment_number: CompsegsSegmentNumber = CompsegsSegmentNumber.AssignedBySimulator
+        self.custom_values_for_lateral: bool = False
+        self.liner_diameter: float = 1.520000000000000e-01
+        self.reference_md_type: ReferenceMdType = ReferenceMdType.GridEntryPoint
+        self.roughness_factor: float = 1.000000000000000e-05
+        self.single_segment_after_last_perforation: bool = False
+        self.single_segment_before_first_perforation: bool = False
+        self.user_defined_reference_md: float = 0.000000000000000e+00
+        PdmObjectBase.__init__(self, pb2_object, channel)
+        if SegmentCollection.__custom_init__ is not None:
+            SegmentCollection.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
+    def add_segment_interval(self, start_md: float=0.000000000000000e+00, end_md: float=1.000000000000000e+02, diameter: float=1.520000000000000e-01, roughness_factor: float=1.000000000000000e-05) -> SegmentInterval:
+        """
+        
+
+        Arguments:
+            start_md (float): 
+            end_md (float): 
+            diameter (float): 
+            roughness_factor (float): 
+        Returns:
+            SegmentInterval
+        """
+        return self._call_pdm_method_return_value("AddSegmentInterval", SegmentInterval, start_md=start_md, end_md=end_md, diameter=diameter, roughness_factor=roughness_factor)
+
+
+    def intervals(self) -> List[SegmentInterval]:
+        """Segment Intervals
+
+        Returns:
+             List[SegmentInterval]
+        """
+        return self.children("Intervals", SegmentInterval)
+
+
+class SegmentInterval(PdmObjectBase):
+    """
+    SegmentInterval
+
+    Attributes:
+        diameter (float): Diameter
+        end_md (float): End MD
+        fixed_segment_length (Tuple[bool, float]): Fixed Segment Length
+        max_segment_length (Tuple[bool, float]): Max Segment Length
+        min_segment_length (Tuple[bool, float]): Min Segment Length
+        roughness_factor (float): Roughness Factor
+        start_md (float): Start MD
+    """
+    __custom_init__ = None #: Assign a custom init routine to be run at __init__
+
+    def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
+        self.diameter: float = 1.520000000000000e-01
+        self.end_md: float = 0.000000000000000e+00
+        self.fixed_segment_length: Tuple[bool, float] = (False, 5.000000000000000e+01)
+        self.max_segment_length: Tuple[bool, float] = (False, 1.000000000000000e+02)
+        self.min_segment_length: Tuple[bool, float] = (False, 1.000000000000000e+01)
+        self.roughness_factor: float = 1.000000000000000e-05
+        self.start_md: float = 0.000000000000000e+00
+        PdmObjectBase.__init__(self, pb2_object, channel)
+        if SegmentInterval.__custom_init__ is not None:
+            SegmentInterval.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
+    def set_fixed_segment_length(self, length: float=5.000000000000000e+01, enable: bool=True) -> SegmentInterval:
+        """
+        
+
+        Arguments:
+            length (float): 
+            enable (bool): 
+        Returns:
+            SegmentInterval
+        """
+        return self._call_pdm_method_return_value("SetFixedSegmentLength", SegmentInterval, length=length, enable=enable)
+
+
+    def set_max_segment_length(self, length: float=5.000000000000000e+01, enable: bool=True) -> SegmentInterval:
+        """
+        
+
+        Arguments:
+            length (float): 
+            enable (bool): 
+        Returns:
+            SegmentInterval
+        """
+        return self._call_pdm_method_return_value("SetMaxSegmentLength", SegmentInterval, length=length, enable=enable)
+
+
+    def set_min_segment_length(self, length: float=5.000000000000000e+01, enable: bool=True) -> SegmentInterval:
+        """
+        
+
+        Arguments:
+            length (float): 
+            enable (bool): 
+        Returns:
+            SegmentInterval
+        """
+        return self._call_pdm_method_return_value("SetMinSegmentLength", SegmentInterval, length=length, enable=enable)
+
+
 class FractureTemplate(PdmObjectBase):
     """
     Attributes:
@@ -3131,8 +3871,9 @@ class FractureTemplate(PdmObjectBase):
         fracture_width_type (FractureWidthType): One of [UserDefinedWidth, FractureWidth]
         gas_viscosity (float): <html>Gas Viscosity (&mu;)</html> [cP]
         height_scale_factor (float): Height
+        id (int): ID
         inertial_coefficient (float): <html>Inertial Coefficient (&beta;)</html> [Forch. unit]
-        non_darcy_flow_type (NonDarcyFlowType2): One of [None, Computed, UserDefined]
+        non_darcy_flow_type (NonDarcyFlowType): One of [None, Computed, UserDefined]
         orientation (Orientation): One of [Azimuth, Longitudinal, Transverse]
         perforation_length (float): Perforation Length
         permeability_type (PermeabilityType): One of [UserDefinedPermeability, FractureConductivity]
@@ -3156,8 +3897,9 @@ class FractureTemplate(PdmObjectBase):
         self.fracture_width_type: FractureWidthType = FractureWidthType.FractureWidth
         self.gas_viscosity: float = 2.000000000000000e-02
         self.height_scale_factor: float = 1.000000000000000e+00
+        self.id: int = -1
         self.inertial_coefficient: float = 6.083236000000000e-03
-        self.non_darcy_flow_type: NonDarcyFlowType2 = NonDarcyFlowType2.None_
+        self.non_darcy_flow_type: NonDarcyFlowType = NonDarcyFlowType.None_
         self.orientation: Orientation = Orientation.Transverse
         self.perforation_length: float = 1.000000000000000e+00
         self.permeability_type: PermeabilityType = PermeabilityType.FractureConductivity
@@ -3170,6 +3912,19 @@ class FractureTemplate(PdmObjectBase):
         PdmObjectBase.__init__(self, pb2_object, channel)
         if FractureTemplate.__custom_init__ is not None:
             FractureTemplate.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
+    def set_containment(self, top_layer: int=-1, base_layer: int=-1) -> None:
+        """
+        Set the K layer range fractures from this template are contained within
+
+        Arguments:
+            top_layer (int): Zero-based K index of the top layer
+            base_layer (int): Zero-based K index of the base layer
+        Returns:
+            
+        """
+        self._call_pdm_method_void("setContainment", top_layer=top_layer, base_layer=base_layer)
+
 
     def set_scale_factors(self, half_length: float=1.000000000000000e+00, height: float=1.000000000000000e+00, d_factor: float=1.000000000000000e+00, conductivity: float=1.000000000000000e+00) -> None:
         """
@@ -3564,8 +4319,10 @@ class StimPlanModelTemplateCollection(PdmObjectBase):
         return self.children("StimPlanModelTemplates", StimPlanModelTemplate)
 
 
-class SummaryCaseSubCollection(PdmObjectBase):
+class SummaryEnsemble(PdmObjectBase):
     """
+    A group of summary cases, typically an ensemble
+
     Attributes:
         create_auto_name (bool): Auto Name
         id (int): Ensemble ID
@@ -3588,8 +4345,17 @@ class SummaryCaseSubCollection(PdmObjectBase):
         self.use_key1: bool = False
         self.use_key2: bool = False
         PdmObjectBase.__init__(self, pb2_object, channel)
-        if SummaryCaseSubCollection.__custom_init__ is not None:
-            SummaryCaseSubCollection.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+        if SummaryEnsemble.__custom_init__ is not None:
+            SummaryEnsemble.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
+    def summary_cases(self) -> List[SummaryCase]:
+        """
+
+        Returns:
+             List[SummaryCase]
+        """
+        return self.children("SummaryCases", SummaryCase)
+
 
 class SummaryCaseSumo(SummaryCase):
     __custom_init__ = None #: Assign a custom init routine to be run at __init__
@@ -3618,6 +4384,16 @@ class SummaryPlot(Plot):
         if SummaryPlot.__custom_init__ is not None:
             SummaryPlot.__custom_init__(self, pb2_object=pb2_object, channel=channel)
 
+    def ensemble_curve_set_collection(self) -> Optional[EnsembleCurveSetCollection]:
+        """
+
+        Returns:
+             EnsembleCurveSetCollection
+        """
+        children = self.children("EnsembleCurveSetCollection", EnsembleCurveSetCollection)
+        return children[0] if len(children) > 0 else None
+
+
 class SummaryPlotCollection(PdmObjectBase):
     __custom_init__ = None #: Assign a custom init routine to be run at __init__
 
@@ -3626,18 +4402,33 @@ class SummaryPlotCollection(PdmObjectBase):
         if SummaryPlotCollection.__custom_init__ is not None:
             SummaryPlotCollection.__custom_init__(self, pb2_object=pb2_object, channel=channel)
 
-    def new_summary_plot(self, summary_cases: List[SummaryCase]=[], ensemble: Optional[SummaryCaseSubCollection]=None, address: str="") -> SummaryPlot:
+    def new_summary_multi_plot(self, summary_cases: List[SummaryCase]=[], ensembles: List[SummaryEnsemble]=[], addresses: List[str]=[]) -> MultiSummaryPlot:
+        """
+        Create a new multi plot with one subplot for each address
+
+        Arguments:
+            summary_cases (List[SummaryCase]): Summary Cases
+            ensembles (List[SummaryEnsemble]): Ensembles plotted together in each subplot
+            addresses (List[str]): One formatted address string for each subplot
+        Returns:
+            MultiSummaryPlot
+        """
+        return self._call_pdm_method_return_value("NewSummaryMultiPlot", MultiSummaryPlot, summary_cases=summary_cases, ensembles=ensembles, addresses=addresses)
+
+
+    def new_summary_plot(self, summary_cases: List[SummaryCase]=[], ensemble: Optional[SummaryEnsemble]=None, ensembles: List[SummaryEnsemble]=[], address: str="") -> SummaryPlot:
         """
         Create a new Summary Plot
 
         Arguments:
             summary_cases (List[SummaryCase]): Summary Cases
-            ensemble (Optional[SummaryCaseSubCollection]): Ensemble
+            ensemble (Optional[SummaryEnsemble]): Ensemble
+            ensembles (List[SummaryEnsemble]): Ensembles plotted together in the same plot
             address (str): Formatted address string specifying the plot options
         Returns:
             SummaryPlot
         """
-        return self._call_pdm_method_return_value("NewSummaryPlot", SummaryPlot, summary_cases=summary_cases, ensemble=ensemble, address=address)
+        return self._call_pdm_method_return_value("NewSummaryPlot", SummaryPlot, summary_cases=summary_cases, ensemble=ensemble, ensembles=ensembles, address=address)
 
 
 class Surface(SurfaceInterface):
@@ -3888,6 +4679,37 @@ class WellLogPlot(DepthTrackPlot):
         if WellLogPlot.__custom_init__ is not None:
             WellLogPlot.__custom_init__(self, pb2_object=pb2_object, channel=channel)
 
+    def export_data_as_ascii(self, export_folder: str="", file_prefix: str="", capitalize_file_names: bool=False) -> DataContainerString:
+        """
+        Export the curves of the plot to a single ASCII file and return the file name
+
+        Arguments:
+            export_folder (str): Folder to write the file to. Must exist.
+            file_prefix (str): Prefix for the generated file name
+            capitalize_file_names (bool): Make the file name upper case
+        Returns:
+            DataContainerString
+        """
+        return self._call_pdm_method_return_value("exportDataAsAscii", DataContainerString, export_folder=export_folder, file_prefix=file_prefix, capitalize_file_names=capitalize_file_names)
+
+
+    def export_data_as_las(self, export_folder: str="", file_prefix: str="", export_tvd_rkb: bool=False, capitalize_file_names: bool=False, resample_interval: float=0.000000000000000e+00, convert_to_standard_units: bool=False) -> DataContainerString:
+        """
+        Export the curves of the plot to LAS files and return the exported file names
+
+        Arguments:
+            export_folder (str): Folder to write the LAS files to. Must exist.
+            file_prefix (str): Prefix for the generated file names
+            export_tvd_rkb (bool): Export in TVD-RKB format
+            capitalize_file_names (bool): Make all file names upper case
+            resample_interval (float): If > 0.0 the curves are resampled with this interval
+            convert_to_standard_units (bool): Convert curve units to standard units
+        Returns:
+            DataContainerString
+        """
+        return self._call_pdm_method_return_value("exportDataAsLas", DataContainerString, export_folder=export_folder, file_prefix=file_prefix, export_tvd_rkb=export_tvd_rkb, capitalize_file_names=capitalize_file_names, resample_interval=resample_interval, convert_to_standard_units=convert_to_standard_units)
+
+
     def new_well_log_track(self, title: str="", case: Optional[Reservoir]=None, well_path: Optional[WellPath]=None) -> WellLogPlotTrack:
         """
         Create a new well log track
@@ -4021,6 +4843,33 @@ class WellEventPerf(WellEvent):
         return self._call_pdm_method_return_optional_value("cell_filter", CellFilter)
 
 
+class WellEventSegment(WellEvent):
+    """
+    WellEventSegment
+
+    Attributes:
+        end_md (float): End MD
+        fixed_segment_length (Tuple[bool, float]): Fixed Segment Length
+        inner_diameter (float): Inner Diameter [m]
+        max_segment_length (Tuple[bool, float]): Max Segment Length
+        min_segment_length (Tuple[bool, float]): Min Segment Length
+        roughness (float): Roughness [m]
+        start_md (float): Start MD
+    """
+    __custom_init__ = None #: Assign a custom init routine to be run at __init__
+
+    def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
+        self.end_md: float = 0.000000000000000e+00
+        self.fixed_segment_length: Tuple[bool, float] = (False, 5.000000000000000e+01)
+        self.inner_diameter: float = 1.500000000000000e-01
+        self.max_segment_length: Tuple[bool, float] = (False, 1.000000000000000e+02)
+        self.min_segment_length: Tuple[bool, float] = (False, 1.000000000000000e+01)
+        self.roughness: float = 1.000000000000000e-05
+        self.start_md: float = 0.000000000000000e+00
+        WellEvent.__init__(self, pb2_object, channel)
+        if WellEventSegment.__custom_init__ is not None:
+            WellEventSegment.__custom_init__(self, pb2_object=pb2_object, channel=channel)
+
 class WellEventState(WellEvent):
     """
     WellEventState
@@ -4066,6 +4915,19 @@ class WellEventTimeline(PdmObjectBase):
             WellEventControl
         """
         return self._call_pdm_method_return_value("AddControlEvent", WellEventControl, event_date=event_date, well_path=well_path, control_mode=control_mode, control_value=control_value, bhp_limit=bhp_limit, oil_rate=oil_rate, water_rate=water_rate, gas_rate=gas_rate, is_producer=is_producer)
+
+
+    def add_insert_date_event_internal(self, event_date: str="2024-01-01", comment: str="") -> InsertDateEvent:
+        """
+        Add a date that is emitted as a DATES keyword even when no other event falls on it
+
+        Arguments:
+            event_date (str): Event Date (YYYY-MM-DD)
+            comment (str): Comment emitted below the generated date
+        Returns:
+            InsertDateEvent
+        """
+        return self._call_pdm_method_return_value("AddInsertDateEventInternal", InsertDateEvent, event_date=event_date, comment=comment)
 
 
     def add_keyword_event_internal(self, event_date: str="2024-01-01", keyword_name: str="", item_names: List[str]=[], item_types: List[str]=[], item_values: List[str]=[]) -> KeywordEvent:
@@ -4119,6 +4981,26 @@ class WellEventTimeline(PdmObjectBase):
         return self._call_pdm_method_return_value("AddRawTextEventInternal", RawTextEvent, event_date=event_date, text=text, placement=placement, anchor_keyword=anchor_keyword, priority=priority)
 
 
+    def add_segment_event(self, event_date: str="2024-01-01", well_path: Optional[WellPath]=None, start_md: float=0.000000000000000e+00, end_md: float=0.000000000000000e+00, inner_diameter: float=1.500000000000000e-01, roughness: float=1.000000000000000e-05, fixed_segment_length: float=0.000000000000000e+00, min_segment_length: float=0.000000000000000e+00, max_segment_length: float=0.000000000000000e+00) -> WellEventSegment:
+        """
+        Add a segment event to the timeline
+
+        Arguments:
+            event_date (str): Event Date (YYYY-MM-DD)
+            well_path (Optional[WellPath]): Well Path
+            start_md (float): Start Measured Depth
+            end_md (float): End Measured Depth
+            inner_diameter (float): Inner Diameter [m]
+            roughness (float): Roughness [m]
+            fixed_segment_length (float): Fixed Segment Length [m] (0 = not set)
+            min_segment_length (float): Min Segment Length [m] (0 = not set)
+            max_segment_length (float): Max Segment Length [m] (0 = not set)
+        Returns:
+            WellEventSegment
+        """
+        return self._call_pdm_method_return_value("AddSegmentEvent", WellEventSegment, event_date=event_date, well_path=well_path, start_md=start_md, end_md=end_md, inner_diameter=inner_diameter, roughness=roughness, fixed_segment_length=fixed_segment_length, min_segment_length=min_segment_length, max_segment_length=max_segment_length)
+
+
     def add_state_event(self, event_date: str="2024-01-01", well_path: Optional[WellPath]=None, well_state: WellState=WellState.OPEN) -> WellEventState:
         """
         Add a well state event to the timeline
@@ -4133,24 +5015,7 @@ class WellEventTimeline(PdmObjectBase):
         return self._call_pdm_method_return_value("AddStateEvent", WellEventState, event_date=event_date, well_path=well_path, well_state=well_state)
 
 
-    def add_tubing_event(self, event_date: str="2024-01-01", well_path: Optional[WellPath]=None, start_md: float=0.000000000000000e+00, end_md: float=0.000000000000000e+00, inner_diameter: float=1.500000000000000e-01, roughness: float=1.000000000000000e-05) -> WellEventTubing:
-        """
-        Add a tubing event to the timeline
-
-        Arguments:
-            event_date (str): Event Date (YYYY-MM-DD)
-            well_path (Optional[WellPath]): Well Path
-            start_md (float): Start Measured Depth
-            end_md (float): End Measured Depth
-            inner_diameter (float): Inner Diameter [m]
-            roughness (float): Roughness [m]
-        Returns:
-            WellEventTubing
-        """
-        return self._call_pdm_method_return_value("AddTubingEvent", WellEventTubing, event_date=event_date, well_path=well_path, start_md=start_md, end_md=end_md, inner_diameter=inner_diameter, roughness=roughness)
-
-
-    def add_valve_event(self, event_date: str="2024-01-01", well_path: Optional[WellPath]=None, measured_depth: float=0.000000000000000e+00, valve_type: ValveType=ValveType.ICV, state: State2=State2.OPEN, flow_coefficient: float=7.000000000000000e-01, area: float=1.000000000000000e-04, aicd_strength: float=2.100000000000000e-04, aicd_density_calib_fluid: float=1.000000000000000e+03, aicd_viscosity_calib_fluid: float=1.000000000000000e+00, aicd_vol_flow_exp: float=2.100000000000000e+00, aicd_visc_func_exp: float=5.000000000000000e-01) -> WellEventValve:
+    def add_valve_event(self, event_date: str="2024-01-01", well_path: Optional[WellPath]=None, measured_depth: float=0.000000000000000e+00, valve_type: ValveType=ValveType.ICV, state: State=State.OPEN, flow_coefficient: float=7.000000000000000e-01, area: float=1.000000000000000e-04, aicd_strength: float=2.100000000000000e-04, aicd_density_calib_fluid: float=1.000000000000000e+03, aicd_viscosity_calib_fluid: float=1.000000000000000e+00, aicd_vol_flow_exp: float=2.100000000000000e+00, aicd_visc_func_exp: float=5.000000000000000e-01) -> WellEventValve:
         """
         Add a valve event to the timeline
 
@@ -4159,7 +5024,7 @@ class WellEventTimeline(PdmObjectBase):
             well_path (Optional[WellPath]): Well Path
             measured_depth (float): Measured Depth
             valve_type (ValveType): One of [ICV, ICD, AICD]
-            state (State2): One of [OPEN, SHUT]
+            state (State): One of [OPEN, SHUT]
             flow_coefficient (float): Flow Coefficient
             area (float): Area [m2]
             aicd_strength (float): AICD Strength
@@ -4190,7 +5055,7 @@ class WellEventTimeline(PdmObjectBase):
         return self._call_pdm_method_return_value("AddWellKeywordEventInternal", WellEventKeyword, event_date=event_date, well_path=well_path, keyword_name=keyword_name, item_names=item_names, item_types=item_types, item_values=item_values)
 
 
-    def add_wellspec_event(self, event_date: str="2024-01-01", well_path: Optional[WellPath]=None, group_name: str="", allow_cross_flow: bool=True, reference_depth: Optional[Optional[float]]=None, well_type: WellTypeForExport=WellTypeForExport.OIL) -> WellEventWellSpec:
+    def add_wellspec_event(self, event_date: str="2024-01-01", well_path: Optional[WellPath]=None, group_name: str="", allow_cross_flow: bool=True, reference_depth: Optional[Optional[float]]=None, well_type: WellTypeForExport=WellTypeForExport.OIL, pressure_drop: str="") -> WellEventWellSpec:
         """
         Add a WELLSPEC event to the timeline
 
@@ -4201,10 +5066,11 @@ class WellEventTimeline(PdmObjectBase):
             allow_cross_flow (bool): Allow Well Cross-Flow
             reference_depth (Optional[Optional[float]]): Reference Depth
             well_type (WellTypeForExport): One of [OIL, GAS, WATER, LIQUID]
+            pressure_drop (str): WELSEGS pressure drop components (H--, HF- or HFA). Empty keeps the current completion setting
         Returns:
             WellEventWellSpec
         """
-        return self._call_pdm_method_return_value("AddWellspecEvent", WellEventWellSpec, event_date=event_date, well_path=well_path, group_name=group_name, allow_cross_flow=allow_cross_flow, reference_depth=reference_depth, well_type=well_type)
+        return self._call_pdm_method_return_value("AddWellspecEvent", WellEventWellSpec, event_date=event_date, well_path=well_path, group_name=group_name, allow_cross_flow=allow_cross_flow, reference_depth=reference_depth, well_type=well_type, pressure_drop=pressure_drop)
 
 
     def events(self) -> List[WellEvent]:
@@ -4216,20 +5082,48 @@ class WellEventTimeline(PdmObjectBase):
         return self.children("Events", WellEvent)
 
 
-    def generate_schedule(self, eclipse_case: Optional[Reservoir]=None, export_msw_for_wells: List[WellPath]=[], first_date_as_comment: bool=True, align_columns: bool=False, additional_dates: List[str]=[]) -> DataContainerString:
+    def generate_schedule(self, eclipse_case: Optional[Reservoir]=None, export_msw_for_wells: List[WellPath]=[], first_date_as_comment: bool=True, align_columns: bool=False) -> DataContainerString:
         """
         Generate Eclipse schedule text for all wells in the collection
 
         Arguments:
-            eclipse_case (Optional[Reservoir]): Eclipse Case
+            eclipse_case (Optional[Reservoir]): Optional grid case (Eclipse, Roff or corner point). Without a case, the grid-dependent keywords (WELSPECS, COMPORD, COMPDAT, COMPLUMP, WELSEGS, COMPSEGS, WSEGVALV, WSEGAICD) are skipped and reported as WARNING comments in the schedule header
             export_msw_for_wells (List[WellPath]): Wells for which multi-segment-well keywords (WELSEGS, COMPSEGS, WSEGVALV, WSEGAICD) are exported
             first_date_as_comment (bool): Emit the first (simulation-start) date as a comment instead of a DATES keyword
             align_columns (bool): Emit a column-header comment and right-aligned, fixed-width columns instead of the compact form
-            additional_dates (List[str]): Additional dates (YYYY-MM-DD or full ISO timestamp) emitted as DATES keywords, e.g. to force summary reports at those dates
         Returns:
             DataContainerString
         """
-        return self._call_pdm_method_return_value("GenerateSchedule", DataContainerString, eclipse_case=eclipse_case, export_msw_for_wells=export_msw_for_wells, first_date_as_comment=first_date_as_comment, align_columns=align_columns, additional_dates=additional_dates)
+        return self._call_pdm_method_return_value("GenerateSchedule", DataContainerString, eclipse_case=eclipse_case, export_msw_for_wells=export_msw_for_wells, first_date_as_comment=first_date_as_comment, align_columns=align_columns)
+
+
+    def query_event_dates(self, start_date: str="", end_date: str="", well_paths: List[WellPath]=[], event_types: List[str]=[]) -> DataContainerString:
+        """
+        Sorted, unique dates of the events matching the filters, as ISO date-time strings
+
+        Arguments:
+            start_date (str): Earliest date to include (inclusive). Empty: no limit
+            end_date (str): Latest date to include (inclusive). A date-only value means midnight, excluding events later that day. Empty: no limit
+            well_paths (List[WellPath]): Only include events for these wells. Empty: events for all wells and schedule events
+            event_types (List[str]): Event types (SEGMENT, PERF, VALVE, ...) or keyword names (WCONHIST, ...). Empty: all events
+        Returns:
+            DataContainerString
+        """
+        return self._call_pdm_method_return_value("QueryEventDates", DataContainerString, start_date=start_date, end_date=end_date, well_paths=well_paths, event_types=event_types)
+
+
+    def query_wells_with_events(self, start_date: str="", end_date: str="", event_types: List[str]=[]) -> DataContainerString:
+        """
+        Sorted names of the well paths with events matching the filters. Well path names must be unique within the well path collection
+
+        Arguments:
+            start_date (str): Earliest date to include (inclusive). Empty: no limit
+            end_date (str): Latest date to include (inclusive). A date-only value means midnight, excluding events later that day. Empty: no limit
+            event_types (List[str]): Event types (SEGMENT, PERF, VALVE, ...) or keyword names (WCONHIST, ...). Empty: all events
+        Returns:
+            DataContainerString
+        """
+        return self._call_pdm_method_return_value("QueryWellsWithEvents", DataContainerString, start_date=start_date, end_date=end_date, event_types=event_types)
 
 
     def set_timestamp(self, timestamp: str="2024-01-01") -> None:
@@ -4243,27 +5137,6 @@ class WellEventTimeline(PdmObjectBase):
         """
         self._call_pdm_method_void("SetTimestamp", timestamp=timestamp)
 
-
-class WellEventTubing(WellEvent):
-    """
-    WellEventTubing
-
-    Attributes:
-        end_md (float): End MD
-        inner_diameter (float): Inner Diameter [m]
-        roughness (float): Roughness [m]
-        start_md (float): Start MD
-    """
-    __custom_init__ = None #: Assign a custom init routine to be run at __init__
-
-    def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
-        self.end_md: float = 0.000000000000000e+00
-        self.inner_diameter: float = 1.500000000000000e-01
-        self.roughness: float = 1.000000000000000e-05
-        self.start_md: float = 0.000000000000000e+00
-        WellEvent.__init__(self, pb2_object, channel)
-        if WellEventTubing.__custom_init__ is not None:
-            WellEventTubing.__custom_init__(self, pb2_object=pb2_object, channel=channel)
 
 class WellEventType(WellEvent):
     """
@@ -4293,7 +5166,7 @@ class WellEventValve(WellEvent):
         area (float): Area [m2]
         flow_coefficient (float): Flow Coefficient
         measured_depth (float): Measured Depth
-        state (State2): One of [OPEN, SHUT]
+        state (State): One of [OPEN, SHUT]
         valve_template (Optional[ValveTemplate]): Valve Template
         valve_type (ValveType): One of [ICV, ICD, AICD]
     """
@@ -4308,7 +5181,7 @@ class WellEventValve(WellEvent):
         self.area: float = 1.000000000000000e-04
         self.flow_coefficient: float = 7.000000000000000e-01
         self.measured_depth: float = 0.000000000000000e+00
-        self.state: State2 = State2.OPEN
+        self.state: State = State.OPEN
         self.valve_template: Optional[ValveTemplate] = None
         self.valve_type: ValveType = ValveType.ICV
         WellEvent.__init__(self, pb2_object, channel)
@@ -4322,6 +5195,7 @@ class WellEventWellSpec(WellEvent):
     Attributes:
         allow_cross_flow (bool): Allow Cross-Flow
         group_name (str): Group Name
+        pressure_drop (PressureDrop): One of [H--, HF-, HFA]
         reference_depth (Optional[float]): Reference Depth
         well_type (WellTypeForExport): One of [OIL, GAS, WATER, LIQUID]
     """
@@ -4330,6 +5204,7 @@ class WellEventWellSpec(WellEvent):
     def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
         self.allow_cross_flow: bool = True
         self.group_name: str = ""
+        self.pressure_drop: PressureDrop = PressureDrop.HF_
         self.reference_depth: Optional[float] = None
         self.well_type: WellTypeForExport = WellTypeForExport.OIL
         WellEvent.__init__(self, pb2_object, channel)
@@ -4510,8 +5385,8 @@ class WellPathCompletionSettings(PdmObjectBase):
         gas_inflow_eq (GasInflowEq): One of [STD, R-G, P-P, GPP]
         group_name_for_export (str): Group Name
         hydrostatic_density (HydrostaticDensity): One of [SEG, AVG]
-        msw_liner_diameter (float): MSW Liner Diameter
-        msw_roughness (float): MSW Roughness
+        length_and_depth (LengthAndDepth): One of [INC, ABS]
+        pressure_drop (PressureDrop): One of [H--, HF-, HFA]
         reference_depth_for_export (Optional[float]): BHP Reference Depth
         well_bore_fluid_pvt_table (int): Wellbore Fluid PVT table
         well_name_for_export (str): Well Name
@@ -4527,8 +5402,8 @@ class WellPathCompletionSettings(PdmObjectBase):
         self.gas_inflow_eq: GasInflowEq = GasInflowEq.STD
         self.group_name_for_export: str = ""
         self.hydrostatic_density: HydrostaticDensity = HydrostaticDensity.SEG
-        self.msw_liner_diameter: float = 1.520000000000000e-01
-        self.msw_roughness: float = 1.000000000000000e-05
+        self.length_and_depth: LengthAndDepth = LengthAndDepth.ABS
+        self.pressure_drop: PressureDrop = PressureDrop.HF_
         self.reference_depth_for_export: Optional[float] = None
         self.well_bore_fluid_pvt_table: int = 0
         self.well_name_for_export: str = ""
@@ -4536,34 +5411,6 @@ class WellPathCompletionSettings(PdmObjectBase):
         PdmObjectBase.__init__(self, pb2_object, channel)
         if WellPathCompletionSettings.__custom_init__ is not None:
             WellPathCompletionSettings.__custom_init__(self, pb2_object=pb2_object, channel=channel)
-
-    def add_custom_segment_interval(self, start_md: float=0.000000000000000e+00, end_md: float=1.000000000000000e+02) -> CustomSegmentInterval:
-        """
-        
-
-        Arguments:
-            start_md (float): 
-            end_md (float): 
-        Returns:
-            CustomSegmentInterval
-        """
-        return self._call_pdm_method_return_value("AddCustomSegmentInterval", CustomSegmentInterval, start_md=start_md, end_md=end_md)
-
-
-    def add_diameter_roughness_interval(self, start_md: float=0.000000000000000e+00, end_md: float=1.000000000000000e+02, diameter: float=1.520000000000000e-01, roughness_factor: float=1.000000000000000e-05) -> DiameterRoughnessInterval:
-        """
-        
-
-        Arguments:
-            start_md (float): 
-            end_md (float): 
-            diameter (float): 
-            roughness_factor (float): 
-        Returns:
-            DiameterRoughnessInterval
-        """
-        return self._call_pdm_method_return_value("AddDiameterRoughnessInterval", DiameterRoughnessInterval, start_md=start_md, end_md=end_md, diameter=diameter, roughness_factor=roughness_factor)
-
 
 class WellPathCompletions(PdmObjectBase):
     __custom_init__ = None #: Assign a custom init routine to be run at __init__
@@ -4590,6 +5437,16 @@ class WellPathCompletions(PdmObjectBase):
              PerforationCollection
         """
         children = self.children("Perforations", PerforationCollection)
+        return children[0] if len(children) > 0 else None
+
+
+    def segments(self) -> Optional[SegmentCollection]:
+        """Segments
+
+        Returns:
+             SegmentCollection
+        """
+        children = self.children("Segments", SegmentCollection)
         return children[0] if len(children) > 0 else None
 
 
@@ -4795,6 +5652,19 @@ class WellPathCollection(PdmObjectBase):
         return children[0] if len(children) > 0 else None
 
 
+    def import_well_log_files(self, well_log_files: List[str]=[], well_log_folder: str="") -> DataContainerString:
+        """
+        Import LAS files and attach them to the well paths with matching names
+
+        Arguments:
+            well_log_files (List[str]): Well log files to import
+            well_log_folder (str): Folder to import all well log files from. Also used to resolve relative file paths.
+        Returns:
+            DataContainerString
+        """
+        return self._call_pdm_method_return_value("importWellLogFiles", DataContainerString, well_log_files=well_log_files, well_log_folder=well_log_folder)
+
+
     def import_well_path(self, file_name: str="") -> WellPath:
         """
         
@@ -4802,7 +5672,7 @@ class WellPathCollection(PdmObjectBase):
         Arguments:
             file_name (str): 
         Returns:
-            WellPathBase
+            WellPath
         """
         return self._call_pdm_method_return_value("ImportWellPath", WellPath, file_name=file_name)
 
@@ -4820,6 +5690,19 @@ class WellPathCollection(PdmObjectBase):
             PointBasedWellPath
         """
         return self._call_pdm_method_return_value("ImportWellPathFromPointsInternal", PointBasedWellPath, name=name, coordinate_x_key=coordinate_x_key, coordinate_y_key=coordinate_y_key, coordinate_z_key=coordinate_z_key)
+
+
+    def import_well_paths(self, well_path_files: List[str]=[], well_path_folder: str="") -> DataContainerString:
+        """
+        Import well paths from files and/or all well path files in a folder
+
+        Arguments:
+            well_path_files (List[str]): Well path files to import
+            well_path_folder (str): Folder to import all well path files from. Also used to resolve relative file paths.
+        Returns:
+            DataContainerString
+        """
+        return self._call_pdm_method_return_value("importWellPaths", DataContainerString, well_path_files=well_path_files, well_path_folder=well_path_folder)
 
 
     def set_msw_name_grouping(self, msw_name_grouping: str="") -> None:
@@ -4878,6 +5761,8 @@ def class_dict() -> Dict[str, Type[PdmObjectBase]]:
     classes['ElasticPropertyScaling'] = ElasticPropertyScaling
     classes['ElasticPropertyScalingCollection'] = ElasticPropertyScalingCollection
     classes['EmCase'] = EmCase
+    classes['EnsembleCurveSet'] = EnsembleCurveSet
+    classes['EnsembleCurveSetCollection'] = EnsembleCurveSetCollection
     classes['EnsembleStatisticsSurface'] = EnsembleStatisticsSurface
     classes['EnsembleSurface'] = EnsembleSurface
     classes['EnsembleWellLogs'] = EnsembleWellLogs
@@ -4891,20 +5776,25 @@ def class_dict() -> Dict[str, Type[PdmObjectBase]]:
     classes['FileWellPath'] = FileWellPath
     classes['Fishbones'] = Fishbones
     classes['FishbonesCollection'] = FishbonesCollection
+    classes['FormationNames'] = FormationNames
     classes['Fracture'] = Fracture
     classes['FractureSurface'] = FractureSurface
     classes['FractureTemplate'] = FractureTemplate
     classes['FractureTemplateCollection'] = FractureTemplateCollection
+    classes['GenericView'] = GenericView
     classes['GeoMechCase'] = GeoMechCase
+    classes['GeoMechCellColors'] = GeoMechCellColors
     classes['GeoMechContourMap'] = GeoMechContourMap
     classes['GeoMechPart'] = GeoMechPart
     classes['GeoMechPartCollection'] = GeoMechPartCollection
+    classes['GeoMechResult'] = GeoMechResult
     classes['GeoMechView'] = GeoMechView
     classes['GridCaseGroup'] = GridCaseGroup
     classes['GridCaseSurface'] = GridCaseSurface
     classes['GridSummaryCase'] = GridSummaryCase
     classes['HistogramPlot'] = HistogramPlot
     classes['ImportedWellLog'] = ImportedWellLog
+    classes['InsertDateEvent'] = InsertDateEvent
     classes['IntersectionCollection'] = IntersectionCollection
     classes['KeywordEvent'] = KeywordEvent
     classes['MeshFractureTemplate'] = MeshFractureTemplate
@@ -4940,8 +5830,11 @@ def class_dict() -> Dict[str, Type[PdmObjectBase]]:
     classes['ReservoirGridEnsemble'] = ReservoirGridEnsemble
     classes['RimPolygonAppearance'] = RimPolygonAppearance
     classes['RimPolygonContainer'] = RimPolygonContainer
+    classes['RimRoffCaseSumo'] = RimRoffCaseSumo
     classes['RimStatisticalCalculation'] = RimStatisticalCalculation
     classes['RoffCase'] = RoffCase
+    classes['SegmentCollection'] = SegmentCollection
+    classes['SegmentInterval'] = SegmentInterval
     classes['SimulationWell'] = SimulationWell
     classes['StimPlanFractureTemplate'] = StimPlanFractureTemplate
     classes['StimPlanModel'] = StimPlanModel
@@ -4951,8 +5844,8 @@ def class_dict() -> Dict[str, Type[PdmObjectBase]]:
     classes['StimPlanModelTemplate'] = StimPlanModelTemplate
     classes['StimPlanModelTemplateCollection'] = StimPlanModelTemplateCollection
     classes['SummaryCase'] = SummaryCase
-    classes['SummaryCaseSubCollection'] = SummaryCaseSubCollection
     classes['SummaryCaseSumo'] = SummaryCaseSumo
+    classes['SummaryEnsemble'] = SummaryEnsemble
     classes['SummaryPlot'] = SummaryPlot
     classes['SummaryPlotCollection'] = SummaryPlotCollection
     classes['Surface'] = Surface
@@ -4972,9 +5865,9 @@ def class_dict() -> Dict[str, Type[PdmObjectBase]]:
     classes['WellEventControl'] = WellEventControl
     classes['WellEventKeyword'] = WellEventKeyword
     classes['WellEventPerf'] = WellEventPerf
+    classes['WellEventSegment'] = WellEventSegment
     classes['WellEventState'] = WellEventState
     classes['WellEventTimeline'] = WellEventTimeline
-    classes['WellEventTubing'] = WellEventTubing
     classes['WellEventType'] = WellEventType
     classes['WellEventValve'] = WellEventValve
     classes['WellEventWellSpec'] = WellEventWellSpec

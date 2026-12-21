@@ -45,15 +45,33 @@ def _is_closed_channel_error(exc: BaseException) -> bool:
     return isinstance(exc, ValueError) and "closed channel" in str(exc)
 
 
+def _rips_error_from_rpc_error(exc: grpc.RpcError) -> RipsError:
+    """Translate a gRPC failure into a RipsError, adding context for the
+    failure modes whose raw gRPC text says nothing useful."""
+    details = exc.details() or ""
+    message = "%s" % details
+
+    if "Channel closed" in details or exc.code() == grpc.StatusCode.UNAVAILABLE:
+        # The connection to ResInsight went away mid-call. This is either a
+        # crashed/closed server, or the local channel being closed by the
+        # heartbeat. Say so instead of surfacing a bare "Channel closed!".
+        message = (
+            f"{details}: lost the connection to ResInsight while the call was "
+            "running (the server may have crashed or been shut down)"
+        )
+    elif exc.code() == grpc.StatusCode.RESOURCE_EXHAUSTED:
+        message = f"{details}: a gRPC resource limit was exceeded"
+
+    return RipsError(message, code=exc.code(), details=details or None)
+
+
 def add_method(cls: C) -> Callable[[F], F]:
     def decorator(func: F) -> F:
         def wrapper(*args, **kwargs):
             try:
                 return func(*args, **kwargs)
             except grpc.RpcError as e:
-                raise RipsError(
-                    e.details(), code=e.code(), details=e.details()
-                ) from None
+                raise _rips_error_from_rpc_error(e) from None
             except ValueError as e:
                 if _is_closed_channel_error(e):
                     raise RipsError(
@@ -239,7 +257,7 @@ class PdmObjectBase:
                     return self.__maketuple(value)
                 return self.__unescape_string(value)
 
-    def __convert_to_grpc_value(self, value: Any) -> str:
+    def __convert_to_grpc_value(self, value: Any, quote_strings: bool = False) -> str:
         if isinstance(value, bool):
             if value:
                 return "true"
@@ -251,14 +269,30 @@ class PdmObjectBase:
         if isinstance(value, list):
             list_of_values = []
             for val in value:
-                list_of_values.append(self.__convert_to_grpc_value(val))
+                list_of_values.append(
+                    self.__convert_to_grpc_value(val, quote_strings=True)
+                )
             return "[" + ", ".join(list_of_values) + "]"
         if isinstance(value, tuple):
             list_of_values = []
             for val in value:
+                # Tuple items are not quoted, as the tuple parser on the ResInsight side does not
+                # support quoted strings.
                 list_of_values.append(self.__convert_to_grpc_value(val))
             return "(" + ", ".join(list_of_values) + ")"
+        if quote_strings and isinstance(value, str) and self.__requires_quoting(value):
+            # Quote and escape strings containing characters used as separators, to be able
+            # to transfer strings containing commas inside a list or tuple.
+            return '"' + self.__escape_string(value) + '"'
         return str(value)
+
+    def __requires_quoting(self, value: str) -> bool:
+        # Characters used as separators by the text based parser on the ResInsight side, and
+        # leading/trailing white space, which would otherwise be stripped.
+        return any(ch in value for ch in ',"[]') or value != value.strip()
+
+    def __escape_string(self, value: str) -> str:
+        return value.replace("\\", "\\\\").replace('"', '\\"')
 
     def __get_grpc_value(self, camel_keyword: str) -> Value:
         return self.__convert_from_grpc_value(
@@ -487,6 +521,11 @@ class PdmObjectBase:
         )
         try:
             pb2_object = self._pdm_object_stub.GetAncestorPdmObject(request)
+            from .generated.generated_classes import class_from_keyword
+
+            actual_class = class_from_keyword(pb2_object.class_keyword)
+            if actual_class is not None and issubclass(actual_class, class_definition):
+                class_definition = actual_class
             pdm_object = class_definition(pb2_object=pb2_object, channel=self.channel())
             return pdm_object
         except grpc.RpcError as e:
@@ -578,9 +617,7 @@ class PdmObjectBase:
         try:
             self._pdm_object_stub.CallPdmObjectMethod(request)
         except grpc.RpcError as exc:
-            raise RipsError(
-                "%s" % exc.details(), code=exc.code(), details=exc.details()
-            ) from None
+            raise _rips_error_from_rpc_error(exc) from None
         except ValueError as exc:
             if _is_closed_channel_error(exc):
                 raise RipsError(
@@ -615,9 +652,7 @@ class PdmObjectBase:
 
             return class_definition(pb2_object=pb2_object, channel=self.channel())
         except grpc.RpcError as exc:
-            raise RipsError(
-                "%s" % exc.details(), code=exc.code(), details=exc.details()
-            ) from None
+            raise _rips_error_from_rpc_error(exc) from None
         except ValueError as exc:
             if _is_closed_channel_error(exc):
                 raise RipsError(
@@ -654,9 +689,7 @@ class PdmObjectBase:
             return pdm_object
 
         except grpc.RpcError as exc:
-            raise RipsError(
-                "%s" % exc.details(), code=exc.code(), details=exc.details()
-            ) from None
+            raise _rips_error_from_rpc_error(exc) from None
         except ValueError as exc:
             if _is_closed_channel_error(exc):
                 raise RipsError(

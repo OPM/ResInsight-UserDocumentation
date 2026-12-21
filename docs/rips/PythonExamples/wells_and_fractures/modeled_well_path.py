@@ -61,43 +61,37 @@ perforation.update()
 
 # Optionally update the completion settings
 completions_settings = well_path.completion_settings()
-completions_settings.msw_roughness = 12.34
-completions_settings.msw_liner_diameter = 0.2222
 completions_settings.well_name_for_export = "file name"
 completions_settings.group_name_for_export = "msj"
 completions_settings.well_type_for_export = "GAS"
 completions_settings.update()  # Commit updates back to ResInsight
 
-# Add diameter roughness intervals for interval-specific configuration
-interval1 = completions_settings.add_diameter_roughness_interval(
-    start_md=3200, end_md=3300, diameter=0.18, roughness_factor=1.5e-5
+# Add segment intervals. Each interval defines explicit MSW segment boundaries
+# and its diameter and roughness.
+segment1 = well_path.segment_collection().add_segment_interval(
+    start_md=3200, end_md=3250, diameter=0.18, roughness_factor=1.5e-5
 )
-interval2 = completions_settings.add_diameter_roughness_interval(
-    start_md=3300, end_md=3400, diameter=0.16, roughness_factor=2.0e-5
+segment2 = well_path.segment_collection().add_segment_interval(
+    start_md=3250, end_md=3320, diameter=0.16, roughness_factor=2.0e-5
 )
 print(
-    f"Added diameter roughness intervals: {interval1.start_md}-{interval1.end_md}m and {interval2.start_md}-{interval2.end_md}m"
+    f"Added segment intervals: {segment1.start_md}-{segment1.end_md}m and {segment2.start_md}-{segment2.end_md}m"
 )
 
-# Add custom segment intervals to define explicit segment boundaries for MSW export
-segment1 = completions_settings.add_custom_segment_interval(start_md=3200, end_md=3250)
-segment2 = completions_settings.add_custom_segment_interval(start_md=3250, end_md=3320)
-segment3 = completions_settings.add_custom_segment_interval(start_md=3320, end_md=3400)
-print(
-    f"Added custom segment intervals: {segment1.start_md}-{segment1.end_md}m, {segment2.start_md}-{segment2.end_md}m, {segment3.start_md}-{segment3.end_md}m"
-)
-
-# Optionally update the MSW settings
-msw_settings = well_path.msw_settings()
+# Optionally update the segment settings
+msw_settings = well_path.segment_collection()
 msw_settings.custom_values_for_lateral = False
-msw_settings.enforce_max_segment_length = False
 msw_settings.liner_diameter = 0.152
-msw_settings.max_segment_length = 200
-msw_settings.pressure_drop = "HF-"
 msw_settings.reference_md_type = "GridEntryPoint"
 msw_settings.roughness_factor = 1e-05
 msw_settings.user_defined_reference_md = 0
 msw_settings.update()
+
+# The WELSEGS header settings are part of the completion settings
+completion_settings = well_path.completion_settings()
+completion_settings.pressure_drop = "HF-"
+completion_settings.length_and_depth = "ABS"
+completion_settings.update()
 
 # Optionally update the Perforation Non-Darcy settings
 non_darcy_parameters = perforation_coll.non_darcy_parameters()
@@ -112,11 +106,12 @@ for case in cases:
     print("Case name: ", case.name)
     print("Case id: ", case.id)
 
-    case.export_well_path_completions(
+    case.export_completions(
+        well_paths=[well_path],
         time_step=0,
-        well_path_names=["Test Well-1 Y1"],
-        file_split="UNIFIED_FILE",
-        include_perforations=True,
         # Replace the following with a valid path
-        custom_file_name="f:/scratch/2023-11-02/myfile.myext",
+        export_folder="f:/scratch/2023-11-02",
+        file_split=rips.CompletionExportSplit.UNIFIED_FILE,
+        include_perforations=True,
+        custom_file_name="myfile.myext",
     )

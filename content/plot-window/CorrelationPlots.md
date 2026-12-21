@@ -30,11 +30,24 @@ A new ensemble can be created based on the filtered cases in the right-click men
 
 ![](/images/plot-window/CorrelationPlotsCreateEnsemble.png)
 
+## Selecting Parameters in a Correlation Report
+In a correlation report, click a bar in the tornado plot to select that ensemble parameter. The other plots in the report are updated: the parameter is highlighted in the correlation matrix, and the cross plot shows the selected parameter against the summary vector. Clicking a cell in the correlation matrix selects the parameter and summary vector in the same way.
+
+## History Values
+When the selected summary vector has a matching history vector in the ensemble (e.g. `WOPRH` for `WOPR`), the history data is shown together with the simulated results:
+
+- **Cross plot** -- A dashed horizontal line marks the history value at the selected time step. The y-axis range is extended to include the line.
+- **Correlation report** -- The history curve is added to the summary plot, and is updated when another summary vector is selected in the report. Hovering over the summary plot shows dashed lines with the time and value at the cursor position.
+
+If a history vector is given as summary vector when creating a correlation report, the corresponding simulated vector is used instead.
+
+![](/images/plot-window/CorrelationPlotsHistoryValues.png)
+
 ## Specifying Setup and Settings
 The Correlation Plots property editor allows the user to specify an extensive number of settings dependent on the actual type of correlation plot. The complete set of settings are listed below according to the individual sections of the property editor.
 
 ### Correlation Factor Settings
-This section of the property editor allows for setting correlation factor to either *Pearson Correlation Coefficient* or *Spearman's Rank Correlation Coefficient* as basis for Correlation Plots and to select ensemble parameter(s) of choice.
+Correlation Plots use the *Pearson Correlation Coefficient*. This section of the property editor allows for selecting ensemble parameter(s) of choice.
 Being irrelevant, please note that the section will not display for *Correlation Cross Plots* and that the field *Sort Matrix by Values* will not display for tornado plots.
 
 ![](/images/plot-window/CorrelationPlotsCorrFactorSettings.png)
