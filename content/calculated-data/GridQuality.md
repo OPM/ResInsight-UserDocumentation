@@ -91,6 +91,10 @@ Calculates the angles of the four corners of the top and bottom faces (K- and K+
 
 The following checks are done for NNC connections and their results are added to the text report:
 
+#### Has NNC ####
+
+Set to 1 if the cell has at least one NNC defined. Set to 0 otherwise. (Uses the static *riNncCells* result for this information.)
+
 #### Connection between inactive cells ####
 
 An NNC is defined between two inactive cells.
