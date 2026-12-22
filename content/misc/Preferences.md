@@ -53,7 +53,8 @@ When changing the preferences, any default color, font or Z-scale Factor that ha
   - **Import Advanced MSW Data**
 
 - Model Reader
-  - Select between **ResData** and **opm-common**
+  - Select between **ResData** and **opm-common** -- The opm-common reader supports loading only active cell geometry, which could speed up loading and use less memory for grids with a large number of inactive cells.
+
 
 
 ## Summary
@@ -93,8 +94,7 @@ When changing the preferences, any default color, font or Z-scale Factor that ha
 Please consider the location and folders of your templates with care to cater for structured usage but also to limit the folder search depth for performance reasons.
 {{% /notice %}}
 
-  
-  
+ 
 
 ## Scripting
 
@@ -115,18 +115,31 @@ Please consider the location and folders of your templates with care to cater fo
   - **Script Editor** -- The text editor to invoke when editing scripts
 
 
-## RI Cloud API
+## Cloud Data Access
+
+![](/images/misc/PreferencesCloud.png)
 
 - **Python Environment**
   - **Enable for Dedicated ri-cloud-api Environment** -- Use a separate Python interpreter for the cloud API service. When disabled, the **Python Executable Location** from the **Scripting** tab is used.
   - **Python Executable Location** -- The Python interpreter for the cloud API service. Only shown when the dedicated environment is enabled.
 
+**OSDU and SUMO access**:
+An authorization token is created and stored in your home folder for access to cloud services. If you experience issues with the cloud service, the token can be deleted using a button. The standard authentication dialog will be displayed the next time you try to access the related cloud service.
+
+[Using Cloud Services]({{% relref "cloudservices" %}})
+
+## OPM Flow
+
+Refer to [OPM Flow configuration]({{% relref "opmflowpreferences" %}})
+
+## Batch Scheduler
+
+Refer to [Using a Batch Scheduler]({{% relref "runningbatchscheduler" %}})
 
 ## Import/Export
 
 ![](/images/misc/PreferencesImportExport.png)
 
-### Cloud Services
-An authorization token is created and stored in your home folder for access to cloud services. If you experience issues with the cloud service, the token can be deleted using a button. The standard authentication dialog will be displayed the next time you try to access the related cloud service.
+## Experimental
 
-[Cloud Services]({{% relref "cloudservices" %}})
+The experimental section allows turning features that are still under prototyping/development/testing on or off. 
