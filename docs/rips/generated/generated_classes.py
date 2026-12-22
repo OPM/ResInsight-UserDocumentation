@@ -202,6 +202,11 @@ class Placement(StrEnum):
     AFTER_KEYWORD = "AFTER_KEYWORD"
     END_OF_DATE = "END_OF_DATE"
 
+class PlacementType(StrEnum):
+    CELL_FILTER = "CELL_FILTER"
+    TWO_SURFACES = "TWO_SURFACES"
+    SURFACE_AND_OFFSET = "SURFACE_AND_OFFSET"
+
 class PorePressureReservoirSource(StrEnum):
     GRID = "GRID"
     LAS_FILE = "LAS_FILE"
@@ -6077,25 +6082,33 @@ class WellPathCompletions(PdmObjectBase):
 
 class WellPathEnsemble(ModeledWellPath):
     """
-    A modeled well path where the trajectory is geo-guided for each realization of a reservoir grid ensemble. The well targets define the default trajectory. Only targets located inside the bounding box of the grid, including depth, are moved into the zone. Changes to the configuration or targets recompute the ensemble automatically.
+    A modeled well path where the trajectory is geo-guided for each realization of a reservoir grid ensemble. The well targets define the default trajectory. Only targets located inside the bounding box of the grid, including depth, are moved into the zone defined by the placement type. Changes to the configuration or targets recompute the ensemble automatically.
 
     Attributes:
+        bottom_surface (Optional[SurfaceInterface]): Bottom Surface
         cell_filter (Optional[CellFilter]): Cell Filter
+        depth_offset (float): Depth Offset
         fraction (float): Fraction
         grid_ensemble (Optional[ReservoirGridEnsemble]): Grid Ensemble
         is_computed (bool): Computed
         perforation_filter (Optional[CellFilter]): Perforation Filter
+        placement_type (PlacementType): One of [CELL_FILTER, TWO_SURFACES, SURFACE_AND_OFFSET]
         time_step (int): Time Step
+        top_surface (Optional[SurfaceInterface]): Top Surface
     """
     __custom_init__ = None #: Assign a custom init routine to be run at __init__
 
     def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
+        self.bottom_surface: Optional[SurfaceInterface] = None
         self.cell_filter: Optional[CellFilter] = None
+        self.depth_offset: float = 1.000000000000000e+02
         self.fraction: float = 5.000000000000000e-01
         self.grid_ensemble: Optional[ReservoirGridEnsemble] = None
         self.is_computed: bool = False
         self.perforation_filter: Optional[CellFilter] = None
+        self.placement_type: PlacementType = PlacementType.CELL_FILTER
         self.time_step: int = 0
+        self.top_surface: Optional[SurfaceInterface] = None
         ModeledWellPath.__init__(self, pb2_object, channel)
         if WellPathEnsemble.__custom_init__ is not None:
             WellPathEnsemble.__custom_init__(self, pb2_object=pb2_object, channel=channel)
