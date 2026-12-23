@@ -1667,7 +1667,7 @@ class SummaryCase(PdmObjectBase):
     The Base Class for all Summary Cases
 
     Attributes:
-        auto_shorty_name (bool): Use Auto Display Name
+        auto_shorty_name (bool): 
         id (int): Case ID
         include_in_auto_reload (bool): Include in Automatic Case Reloads
         name_setting (NameSetting): One of [FULL_CASE_NAME, SHORT_CASE_NAME, CUSTOM_NAME]
@@ -2734,9 +2734,14 @@ class MultiPlot(PlotWindow):
             MultiPlot.__custom_init__(self, pb2_object=pb2_object, channel=channel)
 
 class MultiSummaryPlot(MultiPlot):
+    """
+    Attributes:
+        notes (str): Notes
+    """
     __custom_init__ = None #: Assign a custom init routine to be run at __init__
 
     def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
+        self.notes: str = ""
         MultiPlot.__init__(self, pb2_object, channel)
         if MultiSummaryPlot.__custom_init__ is not None:
             MultiSummaryPlot.__custom_init__(self, pb2_object=pb2_object, channel=channel)
@@ -4886,6 +4891,7 @@ class SummaryPlot(Plot):
     Attributes:
         is_using_auto_name (bool): Auto Title
         normalize_curve_y_values (bool): Normalize all curves
+        notes (str): Notes
         plot_description (str): Name
     """
     __custom_init__ = None #: Assign a custom init routine to be run at __init__
@@ -4893,6 +4899,7 @@ class SummaryPlot(Plot):
     def __init__(self, pb2_object: Optional[PdmObject_pb2.PdmObject]=None, channel: Optional[grpc.Channel]=None) -> None:
         self.is_using_auto_name: bool = True
         self.normalize_curve_y_values: bool = False
+        self.notes: str = ""
         self.plot_description: str = "Summary Plot"
         Plot.__init__(self, pb2_object, channel)
         if SummaryPlot.__custom_init__ is not None:

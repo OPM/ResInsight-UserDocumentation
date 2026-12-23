@@ -80,6 +80,16 @@ class PdmObjectServiceStub:
                 request_serializer=PdmObject__pb2.PdmObject.SerializeToString,
                 response_deserializer=Definitions__pb2.Empty.FromString,
                 _registered_method=True)
+        self.GetObjectNotes = channel.unary_unary(
+                '/rips.PdmObjectService/GetObjectNotes',
+                request_serializer=PdmObject__pb2.PdmObject.SerializeToString,
+                response_deserializer=PdmObject__pb2.ObjectNotes.FromString,
+                _registered_method=True)
+        self.SetObjectNotes = channel.unary_unary(
+                '/rips.PdmObjectService/SetObjectNotes',
+                request_serializer=PdmObject__pb2.SetObjectNotesRequest.SerializeToString,
+                response_deserializer=Definitions__pb2.Empty.FromString,
+                _registered_method=True)
 
 
 class PdmObjectServiceServicer:
@@ -139,6 +149,18 @@ class PdmObjectServiceServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def GetObjectNotes(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def SetObjectNotes(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_PdmObjectServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -185,6 +207,16 @@ def add_PdmObjectServiceServicer_to_server(servicer, server):
             'DeleteExistingPdmObject': grpc.unary_unary_rpc_method_handler(
                     servicer.DeleteExistingPdmObject,
                     request_deserializer=PdmObject__pb2.PdmObject.FromString,
+                    response_serializer=Definitions__pb2.Empty.SerializeToString,
+            ),
+            'GetObjectNotes': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetObjectNotes,
+                    request_deserializer=PdmObject__pb2.PdmObject.FromString,
+                    response_serializer=PdmObject__pb2.ObjectNotes.SerializeToString,
+            ),
+            'SetObjectNotes': grpc.unary_unary_rpc_method_handler(
+                    servicer.SetObjectNotes,
+                    request_deserializer=PdmObject__pb2.SetObjectNotesRequest.FromString,
                     response_serializer=Definitions__pb2.Empty.SerializeToString,
             ),
     }
@@ -430,6 +462,60 @@ class PdmObjectService:
             target,
             '/rips.PdmObjectService/DeleteExistingPdmObject',
             PdmObject__pb2.PdmObject.SerializeToString,
+            Definitions__pb2.Empty.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def GetObjectNotes(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/rips.PdmObjectService/GetObjectNotes',
+            PdmObject__pb2.PdmObject.SerializeToString,
+            PdmObject__pb2.ObjectNotes.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def SetObjectNotes(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/rips.PdmObjectService/SetObjectNotes',
+            PdmObject__pb2.SetObjectNotesRequest.SerializeToString,
             Definitions__pb2.Empty.FromString,
             options,
             channel_credentials,
